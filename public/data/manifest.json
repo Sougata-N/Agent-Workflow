@@ -1,0 +1,297 @@
+{
+ "version": 5,
+ "generatedAt": "2026-12-12T17:50:00Z",
+ "asOfDate": "2025-12-31",
+ "plant": "HZL_DEMO_01",
+ "materialTypes": [
+  "ZSPR",
+  "ZSPN"
+ ],
+ "dataLabel": "HZL_DEMO_01 spares (ZSPR/ZSPN) - Neon demo data via Context Flow; simulated POC figures, not actual HZL performance",
+ "disclaimer": "Simulated POC data from a Neon demo database. PR, mail, push notifications and the HZL environment: Simulated - not connected. Assumptions marked * are for HZL to confirm.",
+ "refresh": {
+  "schedule": "daily 06:00 IST (assumed*, HZL to confirm)",
+  "lastRefresh": "2026-12-12T17:50:00Z",
+  "nextRefresh": "2026-12-13T06:00:00+05:30",
+  "mode": "Simulated - scheduler not connected"
+ },
+ "source": {
+  "database": "Neon neondb.public",
+  "via": "Context Flow",
+  "syncs": {
+   "consumption_daily": {
+    "syncId": "817c97dd-2bd5-4335-b778-6316e06b6570",
+    "assetId": "6b1d870718d083fc09824bdc"
+   },
+   "materials": {
+    "syncId": "4302cd07-8d00-4f43-9ae6-18fe438840c4",
+    "assetId": "6b1d875918d083fc09824bdd"
+   },
+   "facts_bundle": {
+    "syncId": "e1e55fb7-1382-4869-8547-c5e93bf8487c",
+    "assetId": "6b1d87cd18d083fc09824bde"
+   }
+  }
+ },
+ "ruleMismatches": {
+  "flag_vs_rule_class": 0,
+  "flag_vs_rule_status": 0,
+  "dim_class_vs_rule_class": 5,
+  "available_vs_snapshot_closing_diff_lines": 0
+ },
+ "checks": [
+  {
+   "name": "consumption rows",
+   "ok": true,
+   "detail": "118951"
+  },
+  {
+   "name": "net 261-262 total",
+   "ok": true,
+   "detail": "38138528.0"
+  },
+  {
+   "name": "materials = 97 (ZSPR 58 + ZSPN 39)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no-stock codes marked",
+   "ok": true,
+   "detail": "['HZL1900001', 'HZL1900002', 'HZL1900003', 'HZL1900004', 'HZL1900005']"
+  },
+  {
+   "name": "idle days from 261 issues equals source last_consumption",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "available_qty vs snapshot closing 2025-12-31 (max abs diff)",
+   "ok": true,
+   "detail": "max=0.0, n_diff=0"
+  },
+  {
+   "name": "summary total value = materials value",
+   "ok": true,
+   "detail": "17602718966.29 INR"
+  },
+  {
+   "name": "summary value by class = total",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "stock_history rows 92x48",
+   "ok": true,
+   "detail": "4416"
+  },
+  {
+   "name": "kpi plant only HZL_DEMO_01",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kpi gross inventory vs materials value (info)",
+   "ok": true,
+   "detail": "kpi=[17602718966.289993] materials=17602718966"
+  },
+  {
+   "name": "consumption_daily dense rows",
+   "ok": true,
+   "detail": "134412"
+  },
+  {
+   "name": "consumption_daily net total reconciles to source",
+   "ok": true,
+   "detail": "38138528"
+  },
+  {
+   "name": "GR lines in grs = source",
+   "ok": true,
+   "detail": "1986"
+  },
+  {
+   "name": "PO items = source",
+   "ok": true,
+   "detail": "1938"
+  },
+  {
+   "name": "lead time observations",
+   "ok": true,
+   "detail": "1886 POs, 770 pairs"
+  },
+  {
+   "name": "open PO qty vs snapshot on_order_qty",
+   "ok": true,
+   "detail": "1 of 92 materials differ (info; reported)"
+  },
+  {
+   "name": "shutdown years 2022-2026",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "validate: parse, rowcounts, size<15MB, no forbidden content, no all-plants rows",
+   "ok": true,
+   "detail": "ok"
+  }
+ ],
+ "files": [
+  {
+   "file": "materials.json",
+   "rows": 97,
+   "bytes": 58016,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "inventory_summary.json",
+   "rows": 64,
+   "bytes": 4702,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "stock_wh.json",
+   "rows": 92,
+   "bytes": 8544,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "stock_history.json",
+   "rows": 4416,
+   "bytes": 456478,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "kpis.json",
+   "rows": 1046,
+   "bytes": 106698,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "reorder.json",
+   "rows": 63,
+   "bytes": 23913,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "plan_vs_actual.json",
+   "rows": 687,
+   "bytes": 81967,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "consumption_daily.json",
+   "rows": 134412,
+   "bytes": 5680433,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "dims.json",
+   "rows": 128,
+   "bytes": 19942,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "categories.json",
+   "rows": 12,
+   "bytes": 1331,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "prs.json",
+   "rows": 1978,
+   "bytes": 333555,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "pos.json",
+   "rows": 1938,
+   "bytes": 363797,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "grs.json",
+   "rows": 1986,
+   "bytes": 214233,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "lead_times.json",
+   "rows": 770,
+   "bytes": 43415,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "pipeline_open_pos.json",
+   "rows": 52,
+   "bytes": 5808,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "shutdowns.json",
+   "rows": 10,
+   "bytes": 954,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "shutdown_schedule.json",
+   "rows": 172,
+   "bytes": 8100,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "seasonality.json",
+   "rows": 720,
+   "bytes": 56114,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "maintenance_orders.json",
+   "rows": 983,
+   "bytes": 109239,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "maintenance_requirements.json",
+   "rows": 1498,
+   "bytes": 155178,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "projects.json",
+   "rows": 12,
+   "bytes": 1142,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "rop_history.json",
+   "rows": 151,
+   "bytes": 17359,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "budgets.json",
+   "rows": 572,
+   "bytes": 56757,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "initiatives.json",
+   "rows": 9,
+   "bytes": 1236,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "insurance.json",
+   "rows": 3,
+   "bytes": 728,
+   "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "obsolete_since.json",
+   "rows": 12,
+   "bytes": 2479,
+   "source": "Neon neondb.public via Context Flow"
+  }
+ ]
+}
