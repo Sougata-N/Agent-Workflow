@@ -1,4 +1,4 @@
-# public/data SCHEMA (v5)
+# public/data SCHEMA (v6)
 
 Source: Neon `neondb.public` through Context Flow (fresh syncs on 2026-12-12). Plant HZL_DEMO_01 only, material types ZSPR and ZSPN, no all-plants rows. Data as of **2025-12-31** (latest month-end in Neon).  
 Every file is `{file, asOf, columns[], rows[][]}` (compact JSON, dates YYYY-MM-DD, missing = null) except `dims.json` (object of lists) and `manifest.json`.
@@ -41,6 +41,12 @@ Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. 
 | initiatives.json | 9 | HZL-directed initiatives affecting inventory value (used to net variable pay). |
 | insurance.json | 3 | Insurance spares (insurance_spare_flag = Y) with stock vs safety stock. |
 | obsolete_since.json | 12 | Materials obsolete by rule (idle > 365 days) or flagged with an obsolete-since date, with the date from source and by rule. |
+| forecast.json | 35405 | Daily 2026 net consumption forecast per material|plant: original (per-demand-type best method), P10-P90 (recalibrated from backtest errors), adjusted (monthly correction) and listed zero-demand items |
+| forecast_holdout.json | 27740 | 2025 backtest (BACKTEST, not a live forecast): actual vs Context Flow model vs naive, seasonal naive, average rate, Croston/SBA, base+planned maintenance; final = chosen method per demand type; P10-P90 native and recalibrated |
+| forecast_adjustment.json | 1140 | Monthly correction ledger: Oct-Dec 2025 backtest (original, actual, deviation, adjusted, gain) and the 2026 corrections applied to the adjusted series |
+| requirement_forecast.json | 291 | Requirement per material and plant cumulative 2026-01-01 to 31 Mar / 30 Jun / 31 Dec 2026: gross, safety stock from lead-time mean/spread, stock, open PO due, net (min 0), INR, first shortage date and PR date |
+| forecast_backtest.json | 1 | Backtest metrics (BACKTEST): daily MAE/WAPE/bias, WAPE at 90/180/365 days and monthly WAPE, by demand type, material group, XYZ, class and shutdown day vs naive, seasonal naive, average rate, Croston/SBA, base+planned maintenance; method chosen per demand type; P10-P90 coverage before/after recalibration |
+| forecast_series.json | 76 | Series master for the forecast: demand type (classified from training period only), method chosen for 2026, per-series 2025 backtest WAPE for model and baselines |
 
 ### materials.json
 - Purpose: Material master and as-of stock position with rule-based idle-day class and stock status (flags kept beside the rules; mismatches marked).
@@ -253,3 +259,60 @@ Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. 
 {"flag_vs_rule_class": 0, "flag_vs_rule_status": 0, "dim_class_vs_rule_class": 5, "available_vs_snapshot_closing_diff_lines": 0}
 ```
 `dim_class_vs_rule_class` = 5 are the no-stock codes (no movement, so no rule class). `available_vs_snapshot_closing_diff_lines` = 0.
+<!-- T2 -->
+
+## T2 forecast files (v6)
+
+Context Flow AutoML experiment `6b1d8c65f624f0875def47cb` (time_series, predictionLength 365, preset fast, primary metric RMSE, engine onprem, 76 series, 111,036 training rows 2022-01-01..2025-12-31). Train asset `6b1d8c3218d083fc09824bdf`, forecast asset `6b1d8d91f624f0875def47d7`, known-covariate asset `6b1d8c5718d083fc09824be0`. Best model WeightedEnsemble, validation RMSE 66.10 (Theta 67.54, ETS 68.15, SeasonalNaive 76.96). **Covariates used:** material_type, shutdown_day, planned_maintenance_qty, season_index - all four passed as knownCovariateColumns (future values present for every series and day of 2026). Trained on past shutdowns (2022-2025), passed for 2026 (planned shutdown SD0049 20 Mar-3 Apr, SD0050 16-23 Sep).  
+Demand types are classified from the training period only (backtest: 2022-2024; forecast: 2022-2025); spikes are never removed. Where the model loses for a demand type the best baseline is used (shown in `method`). Backtest rows are labelled BACKTEST.
+
+Method per demand type (2025 holdout): declining -> croston_sba (daily_wape 0.4014); intermittent -> base_plus_pm (monthly_wape 0.0024); steady -> model (daily_wape 0.1284); variable -> model (daily_wape 0.1017).
+
+### forecast.json
+- Purpose: Daily 2026 net consumption forecast per material|plant: original (per-demand-type best method), P10-P90 (recalibrated from backtest errors), adjusted (monthly correction) and listed zero-demand items
+- Grain: series_id x day (2026-01-01..2026-12-31), 76 moving series + zero-demand listed materials
+- Rows: 35405
+- Source tables: Neon via Context Flow: facts-train/future syncs (fact_material_movement parts, dim_shutdown_event, fact_maintenance_requirement, seasonality_monthly), AutoML experiment forecast asset; baselines computed by script
+- Caveats: model_mean = Context Flow mean forecast (blank-free); original = chosen method per demand type; adjusted differs from original only where a correction factor is listed in forecast_adjustment. Planned maintenance quantity is inside the forecast (covariate / base+pm), so requirement_forecast does not add it again. Zero-demand rows: forecast = planned maintenance requirements only.
+- Fields: `series_id` (number), `material_id` (number), `ds` (number), `uom` (number), `demand_type` (number), `method` (number), `shutdown_day` (number), `planned_maintenance_qty` (number), `model_mean` (number), `original` (number), `p10` (number), `p90` (number), `factor` (number), `adjusted` (number), `adj_p10` (number), `adj_p90` (number), `reason` (number)
+
+### forecast_holdout.json
+- Purpose: 2025 backtest (BACKTEST, not a live forecast): actual vs Context Flow model vs naive, seasonal naive, average rate, Croston/SBA, base+planned maintenance; final = chosen method per demand type; P10-P90 native and recalibrated
+- Grain: series_id x day (2025-01-01..2025-12-31), 76 moving series
+- Rows: 27740
+- Source tables: Neon via Context Flow (actuals: net 261-262 movements); Context Flow forecast-evaluation download (model); baselines by script
+- Caveats: Actuals are Neon movements, not test_case_labels. Demand type is classified from 2022-2024 only. final_p10/final_p90 calibration is in-sample on 2025 (see forecast_backtest.json split check).
+- Fields: `series_id` (number), `material_id` (number), `ds` (number), `uom` (number), `demand_type` (number), `shutdown_day` (number), `planned_maintenance_qty` (number), `actual` (number), `model_mean` (number), `model_p10` (number), `model_p90` (number), `naive` (number), `snaive7` (number), `snaive365` (number), `avg_rate` (number), `croston_sba` (number), `base_plus_pm` (number), `final_method` (number), `final_forecast` (number), `final_p10` (number), `final_p90` (number)
+
+### forecast_adjustment.json
+- Purpose: Monthly correction ledger: Oct-Dec 2025 backtest (original, actual, deviation, adjusted, gain) and the 2026 corrections applied to the adjusted series
+- Grain: series_id x month
+- Rows: 1140
+- Source tables: forecast_holdout (actuals from Neon), forecast
+- Caveats: Gain = |original-actual| - |adjusted-actual| in quantity (uom per row). 2026: only January can be corrected (December 2025 actuals are the latest); later months are corrected as actuals arrive, using the same script.
+- Fields: `phase` (number), `series_id` (number), `month` (number), `demand_type` (number), `original_qty` (number), `actual_qty` (number), `deviation_pct` (number), `prior_month_deviation_pct` (number), `applied` (number), `correction_factor` (number), `adjusted_qty` (number), `gain_qty` (number), `uom` (number), `material_id` (number)
+
+### requirement_forecast.json
+- Purpose: Requirement per material and plant cumulative 2026-01-01 to 31 Mar / 30 Jun / 31 Dec 2026: gross, safety stock from lead-time mean/spread, stock, open PO due, net (min 0), INR, first shortage date and PR date
+- Grain: material x plant x horizon (97 materials x 3 horizons)
+- Rows: 291
+- Source tables: forecast.json (adjusted), projects.json, pipeline_open_pos.json, lead_times.json, materials.json (stock, current SS, unit cost) - Neon via Context Flow
+- Caveats: Project requirements (12 lines, source data_origin SYNTHETIC) are on their due dates and not part of the forecast. Planned maintenance is inside the forecast only (no double count). Safety stock z=1.65* (95%) is assumed, HZL to confirm; current Neon SS shown beside it. Quantities are per uom; INR = qty x unit cost. in_totals=false rows (no stock row) are excluded from totals. Open POs are counted at promised date (overdue POs count as due now).
+- Fields: `material_id` (number), `plant_id` (number), `series_id` (number), `material_type` (number), `material_group` (number), `uom` (number), `rule_class` (number), `demand_type` (number), `method` (number), `horizon_end` (number), `horizon_label` (number), `forecast_original_qty` (number), `forecast_adjusted_qty` (number), `planned_maintenance_in_forecast_qty` (number), `project_qty` (number), `gross_qty` (number), `safety_stock_qty` (number), `safety_stock_current_qty` (number), `stock_qty` (number), `open_po_due_qty` (number), `net_qty` (number), `unit_cost_inr` (number), `gross_value_inr` (number), `net_value_inr` (number), `lead_time_mean_days` (number), `lead_time_std_days` (number), `lead_time_source` (number), `safety_stock_basis` (number), `first_shortage_date` (number), `pr_date` (number), `pr_timing_note` (number), `has_stock` (number), `in_totals` (number), `reason` (number)
+
+### forecast_backtest.json
+- Purpose: Backtest metrics (BACKTEST): daily MAE/WAPE/bias, WAPE at 90/180/365 days and monthly WAPE, by demand type, material group, XYZ, class and shutdown day vs naive, seasonal naive, average rate, Croston/SBA, base+planned maintenance; method chosen per demand type; P10-P90 coverage before/after recalibration
+- Grain: one object (metrics by slice)
+- Rows: 1
+- Source tables: forecast_holdout.json
+- Caveats: Never read a single overall RMSE: use per-type results. Wape = sum|a-f|/sum a, bias = (sum f - sum a)/sum a, quantities only within the same uom (all spares EA/L/SET summed as quantity units - treat overall as indicative*).
+
+### forecast_series.json
+- Purpose: Series master for the forecast: demand type (classified from training period only), method chosen for 2026, per-series 2025 backtest WAPE for model and baselines
+- Grain: series_id (76 moving materials at HZL_DEMO_01)
+- Rows: 76
+- Source tables: Neon via Context Flow (net 261-262 history); script classification
+- Caveats: demand_type_backtest uses 2022-2024 only; demand_type_forecast uses 2022-2025 for the 2026 forecast. Spikes are kept. Moving items = a 261 issue on or after 2025-07-04 (last 180 days).
+- Fields: `series_id` (number), `material_id` (number), `plant_id` (number), `demand_type_backtest` (number), `demand_type_forecast` (number), `zero_share_train` (number), `top5pct_share` (number), `cv_nonshutdown` (number), `yoy_ratio` (number), `material_type` (number), `material_group` (number), `xyz_class` (number), `rule_class` (number), `uom` (number), `unit_cost_inr` (number), `criticality` (number), `method_2026` (number), `wape_2025_model` (number), `wape_2025_naive` (number), `wape_2025_snaive365` (number), `wape_2025_base_plus_pm` (number), `bias_2025_model` (number), `mae_2025_model` (number)
+
+Quantities are in the material's `uom` (EA, L, SET); value columns are INR. `*` = assumed, HZL to confirm: monthly correction threshold 20%, z = 1.65 for safety stock, moving item = a 261 issue in the last 180 days of history. PR, mail, push and the HZL environment: **Simulated - not connected**.

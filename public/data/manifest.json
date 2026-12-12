@@ -1,6 +1,6 @@
 {
- "version": 5,
- "generatedAt": "2026-12-12T17:50:00Z",
+ "version": 6,
+ "generatedAt": "2026-12-12T18:36:17Z",
  "asOfDate": "2025-12-31",
  "plant": "HZL_DEMO_01",
  "materialTypes": [
@@ -11,7 +11,7 @@
  "disclaimer": "Simulated POC data from a Neon demo database. PR, mail, push notifications and the HZL environment: Simulated - not connected. Assumptions marked * are for HZL to confirm.",
  "refresh": {
   "schedule": "daily 06:00 IST (assumed*, HZL to confirm)",
-  "lastRefresh": "2026-12-12T17:50:00Z",
+  "lastRefresh": "2026-12-12T18:36:17Z",
   "nextRefresh": "2026-12-13T06:00:00+05:30",
   "mode": "Simulated - scheduler not connected"
  },
@@ -132,6 +132,81 @@
   },
   {
    "name": "validate: parse, rowcounts, size<15MB, no forbidden content, no all-plants rows",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "T2 holdout actuals reconcile to Neon net consumption 2025 (train asset)",
+   "ok": true,
+   "detail": "9059216"
+  },
+  {
+   "name": "T2 holdout actuals reconcile to Neon net consumption by series",
+   "ok": true,
+   "detail": "76 series"
+  },
+  {
+   "name": "T2 forecast starts 2026-01-01 right after history (2025-12-31), 365 days per series",
+   "ok": true,
+   "detail": "97 series"
+  },
+  {
+   "name": "T2 forecast covers 76 moving + 21 listed zero-demand materials",
+   "ok": true,
+   "detail": "97"
+  },
+  {
+   "name": "T2 no negative forecast; P10<=P90",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T2 adjusted == original x factor (corrections only where listed)",
+   "ok": true,
+   "detail": "341 series-days factor!=1"
+  },
+  {
+   "name": "T2 zero-demand items equal planned requirements only, with reason",
+   "ok": true,
+   "detail": "21 materials"
+  },
+  {
+   "name": "T2 forecast_holdout: 76 series x 365 days 2025",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T2 P10-P90 coverage after recalibration 75-85% per type",
+   "ok": true,
+   "detail": "before {'declining': 0.8426, 'intermittent': 0.9795, 'steady': 0.9364, 'variable': 0.9995} after {'declining': 0.8085, 'intermittent': 0.8107, 'steady': 0.7999, 'variable': 0.8}"
+  },
+  {
+   "name": "T2 requirement: gross = adjusted forecast + project; net >= 0",
+   "ok": true,
+   "detail": "291 rows"
+  },
+  {
+   "name": "T2 requirement: net = max(0, gross + SS - stock - open PO due)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T2 requirement: maintenance not double counted (planned maintenance only inside forecast)",
+   "ok": true,
+   "detail": "gross has no separate maintenance term"
+  },
+  {
+   "name": "T2 requirement: project quantities reconcile to projects.json by horizon",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T2 Oct-Dec 2025 ledger: 76 series x 3 months, corrections use prior month only",
+   "ok": true,
+   "detail": "30 corrections"
+  },
+  {
+   "name": "T2 public/: every file parses, <15MB, no credentials/SQL/labels/all-plants rows",
    "ok": true,
    "detail": "ok"
   }
@@ -292,6 +367,77 @@
    "rows": 12,
    "bytes": 2479,
    "source": "Neon neondb.public via Context Flow"
+  },
+  {
+   "file": "forecast.json",
+   "rows": 35405,
+   "bytes": 7132977,
+   "source": "Neon neondb.public via Context Flow (AutoML experiment 6b1d8c65f624f0875def47cb)"
+  },
+  {
+   "file": "forecast_holdout.json",
+   "rows": 27740,
+   "bytes": 4887666,
+   "source": "Neon neondb.public via Context Flow (AutoML experiment 6b1d8c65f624f0875def47cb)"
+  },
+  {
+   "file": "forecast_adjustment.json",
+   "rows": 1140,
+   "bytes": 203355,
+   "source": "Neon neondb.public via Context Flow (AutoML experiment 6b1d8c65f624f0875def47cb)"
+  },
+  {
+   "file": "requirement_forecast.json",
+   "rows": 291,
+   "bytes": 154521,
+   "source": "Neon neondb.public via Context Flow (AutoML experiment 6b1d8c65f624f0875def47cb)"
+  },
+  {
+   "file": "forecast_backtest.json",
+   "rows": 1,
+   "bytes": 38497,
+   "source": "Neon neondb.public via Context Flow (AutoML experiment 6b1d8c65f624f0875def47cb)"
+  },
+  {
+   "file": "forecast_series.json",
+   "rows": 76,
+   "bytes": 16535,
+   "source": "Neon neondb.public via Context Flow (AutoML experiment 6b1d8c65f624f0875def47cb)"
   }
- ]
+ ],
+ "forecast": {
+  "experimentId": "6b1d8c65f624f0875def47cb",
+  "assetIds": {
+   "train": "6b1d8c3218d083fc09824bdf",
+   "future": "6b1d8c5718d083fc09824be0",
+   "forecast": "6b1d8d91f624f0875def47d7"
+  },
+  "status": "succeeded",
+  "preset": "fast",
+  "engine": "onprem",
+  "primaryMetric": "RMSE",
+  "predictionLength": 365,
+  "bestModel": "WeightedEnsemble",
+  "validationRmse": 66.097826,
+  "knownCovariates": true,
+  "covariates": [
+   "material_type",
+   "shutdown_day",
+   "planned_maintenance_qty",
+   "season_index"
+  ],
+  "methodPerDemandType": {
+   "declining": "croston_sba",
+   "intermittent": "base_plus_pm",
+   "steady": "model",
+   "variable": "model"
+  },
+  "interval": {
+   "declining": 0.8085,
+   "intermittent": 0.8107,
+   "steady": 0.7999,
+   "variable": 0.8
+  },
+  "label": "backtest figures are BACKTEST; 2026 figures are forecast"
+ }
 }
