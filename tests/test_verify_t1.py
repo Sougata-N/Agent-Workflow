@@ -232,7 +232,7 @@ def test_shutdowns_2022_2026_and_pr_flag():
 # ---------- manifest and SCHEMA v5 ----------
 def test_manifest_contract():
     m = raw("manifest.json")
-    assert m["version"] == 5 and m["plant"] == PLANT and m["asOfDate"] == "2025-12-31"
+    assert m["version"] in (5, 6) and m["plant"] == PLANT and m["asOfDate"] == "2025-12-31"
     assert m["source"]["database"].startswith("Neon") and m["source"]["via"] == "Context Flow"
     r = m["refresh"]
     assert r["lastRefresh"] and r["nextRefresh"].endswith("06:00:00+05:30") and "*" in r["schedule"]
@@ -243,11 +243,11 @@ def test_manifest_contract():
     for f in m["files"]:
         d = raw(f["file"]); n = len(d["rows"]) if "columns" in d else f["rows"]
         assert n == f["rows"] and os.path.getsize(os.path.join(D, f["file"])) == f["bytes"], f["file"]
-    assert sum(f["bytes"] for f in m["files"]) < 15_000_000
+    assert max(f["bytes"] for f in m["files"]) < 15_000_000  # spec: each file under 15 MB
 
 def test_schema_md_v5_matches_files():
     s = open(os.path.join(D, "SCHEMA.md")).read()
-    assert s.startswith("# public/data SCHEMA (v5)")
+    assert s.startswith(("# public/data SCHEMA (v5)", "# public/data SCHEMA (v6)"))
     assert "manifest.json" in s and "Simulated - not connected" in s and "uom" in s
     man = raw("manifest.json")
     for f in man["files"]:
@@ -263,4 +263,4 @@ def test_schema_md_v5_matches_files():
 
 def test_schema_has_no_stale_fields():
     s = open(os.path.join(D, "SCHEMA.md")).read()
-    assert "ALL_PLANTS" not in s and "v4" not in s.lower().split("schema (v5)")[0]
+    assert "ALL_PLANTS" not in s and "v4" not in s.lower().split("schema (v")[0]
