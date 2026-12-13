@@ -1,6 +1,6 @@
 """T3 insight checks: files exist and parse, areas 1-17 present, rules and label scores hold.
 Labels (scoring/) are used only to score and must never appear under public/."""
-import os, json, glob, re
+import os, json, glob
 import pytest
 
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "data")

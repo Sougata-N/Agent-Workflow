@@ -1,6 +1,6 @@
 """T3 area 14: KPIs 1-13 with baseline, target, actual, status, period; month/quarter/FY history;
 KPIs 1-4 by warehouse/type/group/criticality; filters per KPI."""
-import os, sys, json, math
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 
@@ -30,7 +30,6 @@ def _prior_fy_month_ends(k, code):
 
 def area14(m, bt, pr_review, dupes, pr_advice, savings):
     k = L("kpis")
-    live = m[m.in_totals]
     latest = {c: _latest(k, c) for _, _, c, _, _, _ in KPI_DEFS if c}
     # model/process actuals
     dem_acc = _demand_acc(bt)
@@ -171,9 +170,9 @@ def _pr_coverage(pr_advice, m):
 
 
 def _pr_half_baseline(k):
-    s = k[k.kpi_code == "PR_COUNT"].copy()
-    # latest complete FY half vs same half prior FY: use the prior-FY total of the current half
-    return None  # computed in history; left N/A at headline, shown in history*
+    # Latest complete FY half vs the same half of the prior FY is computed in the history
+    # series, so the headline baseline stays N/A and is shown in history*.
+    return None
 
 
 def _nom_baseline(k):

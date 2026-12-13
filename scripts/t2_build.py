@@ -3,7 +3,7 @@ import sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
 from t2_lib import *
 from t2_backtest import mats, CUT
-from t2_forecast import correct_months, oct_dec_2025, summary, THR, Z, ASOF, HORIZONS
+from t2_forecast import oct_dec_2025, summary, THR
 OUT = os.path.join(ROOT, "public", "data"); T2 = os.path.join(CACHE, "t2")
 PLANT = "HZL_DEMO_01"; GEN = os.environ.get("T2_GEN", "2026-12-12T18:50:00Z")
 EXP = {"experimentId": "6b1d8c65f624f0875def47cb", "assetId": "6b1d8c3218d083fc09824bdf", "forecastAssetId": "6b1d8d91f624f0875def47d7", "futureAssetId": "6b1d8c5718d083fc09824be0"}
@@ -25,7 +25,7 @@ def put(name, df=None, obj=None, purpose="", grain="", sources="", caveats=""):
 
 def main():
     t, ho, fc, fu = load(); m = mats(); B = pd.read_pickle(os.path.join(T2, "bt.pkl")); res = json.load(open(os.path.join(T2, "res.json")))
-    bt, cls_bt, cls_fc, choice, qc = B["bt"], B["cls_bt"], B["cls_fc"], B["choice"], B["q"]
+    bt, choice, qc = B["bt"], B["choice"], B["q"]
     uom = m.set_index("series_id").uom.to_dict(); mat_of = lambda s: s.split("|")[0]
     # ---------- series table ----------
     ser = []
@@ -35,7 +35,7 @@ def main():
     ser = pd.DataFrame(ser).merge(m[["series_id", "material_type", "material_group", "xyz_class", "rule_class", "uom", "unit_cost_inr", "criticality"]], on="series_id")
     ser["method_2026"] = ser.demand_type_forecast.map(lambda x: choice[x]["method"])
     ps = res["by_series"]
-    for k in ("model", "naive", "snaive365", "base_plus_pm"): ser["wape_2025_" + k] = ser.series_id.map(lambda s: ps[s][k])
+    for k in ("model", "naive", "snaive365", "base_plus_pm"): ser["wape_2025_" + k] = ser.series_id.map(lambda s, k=k: ps[s][k])
     ser["bias_2025_model"] = ser.series_id.map(lambda s: ps[s]["bias_model"])
     ser["mae_2025_model"] = ser.series_id.map(lambda s: ps[s]["mae_model"])
     # ---------- 2026 original forecast (per-type chosen method) ----------
@@ -66,7 +66,6 @@ def main():
     F["adjusted"] = F.original * F.factor
     F["adj_p10"] = F.p10 * F.factor; F["adj_p90"] = F.p90 * F.factor
     # ---------- zero-demand listed items (obsolete / NM / no movement) ----------
-    pmq = fu.assign(material_id=fu.series_id.str.split("|").str[0])
     mr = json.load(open(os.path.join(OUT, "maintenance_requirements.json"))); mr = pd.DataFrame(mr["rows"], columns=mr["columns"])
     mr = mr[(mr.requirement_date >= "2026-01-01") & (mr.requirement_date <= "2026-12-31")]
     zr = m[~m.series_id.isin(ser.series_id)].copy()

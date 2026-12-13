@@ -3,7 +3,6 @@ Needs .cache/t2/bt.pkl (from t2_backtest.py) and Context Flow downloads in .cach
 import sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
 from t2_lib import *
-from t2_backtest import mats, CUT
 OUT = os.path.join(CACHE, "t2")
 THR = 0.20          # monthly deviation threshold (assumed*: |actual/forecast - 1| > 20%)
 Z = 1.65            # one-sided 95% service level for safety stock (assumed*)
@@ -17,7 +16,7 @@ def correct_months(df, orig, actual, key="series_id", months=None):
     mo = d.groupby([key, "m"]).agg(orig=(orig, "sum"), actual=(actual, lambda x: x.sum(min_count=1))).reset_index()
     mo = mo.sort_values([key, "m"]); mo["factor"] = 1.0; mo["dev_prior"] = np.nan; mo["applied"] = False
     out = []
-    for s, g in mo.groupby(key):
+    for _, g in mo.groupby(key):
         g = g.reset_index(drop=True)
         for i in range(1, len(g)):
             p = g.loc[i - 1]

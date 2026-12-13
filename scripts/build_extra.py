@@ -69,7 +69,6 @@ def build(m, F):
     lt["mean_days"] = lt.mean_days.round(2); lt["std_days"] = lt.std_days.round(2)
     write_table("lead_times", lt, "Lead time PO-to-first-GR per material and supplier (mean, spread) beside the master planned delivery days.", "material x supplier", "derived from pos.json / grs.json (Neon)",
         "std_days is empty with one PO. Lead time from PO date to first GR; PR-to-PO delay is not included.")
-    lm = rec.groupby("material_id").po_to_gr_days.agg(["count","mean","std"]).reset_index()
     check("lead time observations", len(rec) == int(lt.po_count.sum()), "%d POs, %d pairs" % (len(rec), len(lt)))
     # ---- pipeline ----
     op = po[po.status.isin(["OPEN","OPEN_DELAYED"])]

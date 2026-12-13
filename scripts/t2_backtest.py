@@ -51,7 +51,7 @@ def main():
     res["by_type_shutdown"] = table(["demand_type", "shutdown_day"])
     bt["day_no"] = (bt.ds - CUT).dt.days + 1
     res["wape_horizon"] = {str(n): {c: round(metrics(bt[bt.day_no <= n].actual, bt[bt.day_no <= n][c])["wape"], 4) for c in METHODS} for n in (90, 180, 365)}
-    res["wape_horizon_by_type"] = {ty: {str(n): {c: (lambda g: None if g.actual.sum() == 0 else round(metrics(g.actual, g[c])["wape"], 4))(bt[(bt.demand_type == ty) & (bt.day_no <= n)]) for c in METHODS} for n in (90, 180, 365)} for ty in sorted(bt.demand_type.unique())}
+    res["wape_horizon_by_type"] = {ty: {str(n): {c: (lambda g, c=c: None if g.actual.sum() == 0 else round(metrics(g.actual, g[c])["wape"], 4))(bt[(bt.demand_type == ty) & (bt.day_no <= n)]) for c in METHODS} for n in (90, 180, 365)} for ty in sorted(bt.demand_type.unique())}
     res["overall"] = {c: {k: (round(v, 4) if isinstance(v, float) else v) for k, v in met(bt, c).items()} for c in METHODS}
     ser = {}
     for s, g in bt.groupby("series_id"):

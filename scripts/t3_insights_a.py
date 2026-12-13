@@ -1,6 +1,6 @@
 """T3 areas 1-4: month-end inventory forecasts, inventory status, SM/NM/obsolete value and
 conversion, predicted SM/NM with backtest. Writes insight_* files."""
-import os, sys, json, math
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 
@@ -15,7 +15,6 @@ def area1(m, f, sh):
     cost = m.set_index("material_id").unit_cost_inr
     live = m[m.in_totals]
     rows = []
-    opening_val = float(live.inventory_value_inr.sum())
     opening_qty = {r.material_id: float(r.available_qty) for r in live.itertuples()}
     pos = dict(opening_qty)
     for mon in months:

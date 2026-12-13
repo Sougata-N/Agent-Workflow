@@ -1,5 +1,5 @@
 """Writes SCHEMA.md, manifest.json, validates public/, rotates last 3 good versions."""
-import json, os, sys, glob, shutil, datetime as dt, re
+import json, os, sys, glob, shutil, re
 sys.path.insert(0, os.path.dirname(__file__))
 from _common import ROOT, OUT, ASOF, PLANT
 st = json.load(open(os.path.join(ROOT, ".cache", "build_state.json")))
@@ -38,7 +38,8 @@ for r in REG:
     if n != r["rows"]: bad.append("rowcount " + r["file"])
     if os.path.getsize(p) > 15 * 1024 * 1024: bad.append("too big " + r["file"])
     txt = open(p).read()
-    if FORBID.search(txt.replace("data_origin", "")): bad.append("forbidden content " + r["file"] + ": " + FORBID.search(txt).group(0))
+    hit = FORBID.search(txt.replace("data_origin", ""))
+    if hit: bad.append("forbidden content " + r["file"] + ": " + hit.group(0))
     if "plant_id" in d.get("columns", []) and any(x != PLANT for x in {row[d["columns"].index("plant_id")] for row in d["rows"]}): bad.append("plant " + r["file"])
     if "ALL_PLANTS" in txt: bad.append("ALL_PLANTS " + r["file"])
     files.append({"file": r["file"], "rows": r["rows"], "bytes": os.path.getsize(p), "source": "Neon neondb.public via Context Flow"})
