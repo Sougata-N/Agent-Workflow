@@ -53,6 +53,10 @@ export function Visibility() {
     },
   ]
 
+  const openByUomMap: Record<string, number> = {}
+  for (const r of pipeRows) openByUomMap[String(r.uom)] = (openByUomMap[String(r.uom)] ?? 0) + Number(r.open_qty ?? 0)
+  const openByUom = Object.entries(openByUomMap).map(([u, q]) => `${qty(q, u)}`).join(' | ')
+
   return (
     <div className="space-y-6">
       <SectionTitle
@@ -70,9 +74,10 @@ export function Visibility() {
           sub="Materials in totals only"
         />
         <Tile
-          label="Open PO value"
-          value={inrShort(sum(pipeRows, 'open_value_inr') || sum(pipeRows, 'open_po_value_inr'))}
-          sub={`${pipeRows.length} open lines with promised dates`}
+          label="Open PO quantity"
+          value={`${pipeRows.length} lines`}
+          title="Open PO value in INR is not in the pipeline file; quantities stay per unit of measure"
+          sub={openByUom || 'No open lines'}
           tone="accent"
         />
       </div>

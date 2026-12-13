@@ -19,8 +19,6 @@ export function Budget() {
   const rows = useMemo(() => all.filter((r) => String(r.period_type) === grain), [all, grain])
   const grains = useMemo(() => [...new Set(all.map((r) => String(r.period_type)))], [all])
 
-  if (t.error) return <ErrorNote message={t.error} />
-  if (t.loading || !t.rows) return <Skeleton rows={4} />
 
   const top = (t.meta as unknown as { top_variances_cytd?: { period: string; business_category: string; material_group: string; material_type: string; consumption_variance_inr: number; explanation: string }[] } | null)?.top_variances_cytd ?? []
 
@@ -60,6 +58,9 @@ export function Budget() {
 
   const plan = sum(rows, 'plan_value_inr')
   const po = sum(rows, 'actual_po_value_inr')
+
+  if (t.error) return <ErrorNote message={t.error} />
+  if (t.loading || !t.rows) return <Skeleton rows={4} />
 
   return (
     <div className="space-y-6">

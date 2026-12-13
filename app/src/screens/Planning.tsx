@@ -19,8 +19,6 @@ export function Planning() {
   const histRows = useMemo(() => (hist.rows ? applyFilters(hist.rows, filters) : []), [hist.rows, filters])
   const dupRows = useMemo(() => (dup.rows ? applyFilters(dup.rows, filters) : []), [dup.rows, filters])
 
-  if (mrp.error) return <ErrorNote message={mrp.error} />
-  if (mrp.loading || rop.loading) return <Skeleton rows={4} />
 
   const eligible = mrpRows.filter((r) => String(r.mrp_recommendation) === 'MRP Eligible').length
   const flagged = ropRows.filter((r) => r.review_flag === true || String(r.review_flag) === 'Review').length
@@ -87,6 +85,9 @@ export function Planning() {
     }
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]))
   }, [histRows])
+
+  if (mrp.error) return <ErrorNote message={mrp.error} />
+  if (mrp.loading || rop.loading) return <Skeleton rows={4} />
 
   return (
     <div className="space-y-6">

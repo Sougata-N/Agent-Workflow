@@ -57,8 +57,6 @@ export function Forecast() {
   const demandType = String(series[0]?.demand_type ?? '')
   const method = String(series[0]?.method ?? '')
 
-  if (fc.error) return <ErrorNote message={fc.error} />
-  if (fc.loading || mats.loading) return <Skeleton rows={5} />
 
   const ex = (manifest?.forecast ?? {}) as Record<string, unknown>
   const overall = bt.data?.overall ?? {}
@@ -96,6 +94,9 @@ export function Forecast() {
     { key: 'bias', label: 'Bias', align: 'right', format: (v) => pct(Number(v ?? 0) * 100, 2) },
     { key: 'monthly_wape', label: 'Monthly WAPE', align: 'right', format: (v) => (v === null ? '--' : pct(Number(v) * 100, 2)) },
   ]
+
+  if (fc.error) return <ErrorNote message={fc.error} />
+  if (fc.loading || mats.loading) return <Skeleton rows={5} />
 
   return (
     <div className="space-y-6">

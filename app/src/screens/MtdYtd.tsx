@@ -49,8 +49,6 @@ export function MtdYtd() {
     return perUomCol(g, 'received_qty')
   }, [grs.rows, month, filteredMatIds])
 
-  if (cons.error) return <ErrorNote message={cons.error} />
-  if (cons.loading || mats.loading) return <Skeleton rows={5} />
 
   const uomCols: Col[] = [
     { key: 'uom', label: 'Unit of measure' },
@@ -71,6 +69,9 @@ export function MtdYtd() {
     }
     return v
   }, [rows, matIndex, fyStart, asOf])
+
+  if (cons.error) return <ErrorNote message={cons.error} />
+  if (cons.loading || mats.loading) return <Skeleton rows={5} />
 
   return (
     <div className="space-y-6">
