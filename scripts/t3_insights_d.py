@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 
 
-def area7(m, pr_advice, pred_sm_nm):
+def area7(m, pr_advice, pred_sm_nm, qa_finding_a=None):
     """Alerts with severity, owner, action and Rule or Prediction."""
     live = m[m.in_totals]
     po = L("pipeline_open_pos"); prs = L("prs")
@@ -39,6 +39,16 @@ def area7(m, pr_advice, pred_sm_nm):
     for r in opr.itertuples():
         add(r.material_id, "OVERDUE_PR", "Medium", "Buyer", "Progress PR to PO", "Rule",
             "PR %s required %s is past due" % (r.pr_number, r.required_date))
+    # forecast caveat carried from the T2 QA: intermittent items whose 2026 maintenance plan is incomplete
+    if qa_finding_a:
+        for s in qa_finding_a["series"]:
+            if s["review_flag"] != "OK":
+                add(s["material_id"], "MAINTENANCE_PLAN_INCOMPLETE", "High", "Maintenance planner",
+                    "Load the 2026 maintenance plan or accept the advisory demand floor before this item drives a PR",
+                    "Prediction",
+                    "2026 forecast %.0f vs 2025 actual %.0f (coverage %.0f%%); advisory floor gap %.0f (%.2f Cr)" % (
+                        s["forecast_2026_qty"], s["actual_2025_qty"], 100 * (s["coverage_2026_vs_2025"] or 0),
+                        s["floor_gap_qty"], s["floor_gap_value_inr"] / 1e7))
     df = pd.DataFrame(rows, columns=["material_id", "alert_type", "severity", "owner", "action", "basis", "detail"])
     df = df.merge(m[["material_id", "material_description", "material_type"]], on="material_id", how="left")
     write_table("insight_alerts", df,

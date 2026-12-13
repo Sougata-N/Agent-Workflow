@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 import t3_insights_a as A, t3_insights_b as B, t3_insights_c as C, t3_insights_d as D
 import t3_insights_e as E, t3_insights_f as Fm, t3_insights_g as G, t3_insights_h as H
+import t3_insights_i as I
 
 
 def run():
@@ -15,7 +16,8 @@ def run():
     pred = B.area4(m, f)
     pr_advice = C.area5(m, f)
     C.area6(m)
-    D.area7(m, pr_advice, pred)
+    qa_a, qa_b = I.area_qa(m)
+    D.area7(m, pr_advice, pred, qa_a)
     D.area8(m)
     rop_review = D.area9(m)
     E.area10 and E.area10(m)
@@ -39,7 +41,10 @@ T1T2_ORDER = ["materials", "inventory_summary", "stock_wh", "stock_history", "kp
 INSIGHT_ORDER = ["insight_inventory_forecast", "insight_stock_status", "insight_sm_nm_obsolete", "insight_predicted_sm_nm",
     "insight_pr_advice", "insight_criticality_score", "insight_alerts", "insight_mrp_eligibility", "insight_rop_review",
     "insight_duplicates", "insight_savings", "insight_opportunity", "insight_budget_vs_actual", "insight_kpis",
-    "insight_now_vs_baseline", "insight_variable_pay", "insight_poc"]
+    "insight_now_vs_baseline", "insight_variable_pay", "insight_poc", "insight_forecast_caveats"]
+# insight_forecast_caveats is an addendum, not one of the 17 checklist areas
+AREA_LABEL = {n: "Area %d." % i for i, n in enumerate(INSIGHT_ORDER[:17], 1)}
+AREA_LABEL["insight_forecast_caveats"] = "Forecast caveats (T2 QA findings)."
 
 
 def _rowcount(name):
@@ -57,10 +62,12 @@ def _rowcount(name):
 def update_docs():
     import re as _re
     reg = {r["file"][:-5]: r for r in REG}
-    area_no = dict(zip(INSIGHT_ORDER, range(1, 18)))
+    area_no = AREA_LABEL
     # Start from the committed T1/T2 SCHEMA, strip any previously-appended T3 content (idempotent).
     old = _committed_schema()
     old = _re.split(r"\n## Insight files \(T3\)", old)[0].rstrip() + "\n"
+    # drop any insight rows already present in the files table, so a rebuild on top of a T3 commit does not duplicate them
+    old = "\n".join(l for l in old.splitlines() if not _re.match(r"\|\s*insight_\w+\.json\s*\|", l)) + "\n"
     old = _re.sub(r"SCHEMA \(v\d+\)", "SCHEMA (v7)", old, count=1)
     if "T3 insights added" not in old:
         old = old.replace("fresh syncs on 2026-12-12", "fresh syncs on 2026-12-12; T3 insights added 2026-12-13", 1)
@@ -80,7 +87,7 @@ def update_docs():
         d = json.load(open(os.path.join(OUT, n + ".json")))
         r = reg.get(n, {})
         secs.append("### %s.json" % n)
-        secs.append("- Purpose: Area %d. %s" % (area_no[n], r.get("purpose", "")))
+        secs.append("- Purpose: %s %s" % (area_no[n], r.get("purpose", "")))
         secs.append("- Grain: %s" % r.get("grain", "one object"))
         if "columns" in d:
             secs.append("- Rows: %d" % len(d["rows"]))

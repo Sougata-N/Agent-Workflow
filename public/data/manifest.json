@@ -1,6 +1,6 @@
 {
  "version": 7,
- "generatedAt": "2026-12-13T07:19:25Z",
+ "generatedAt": "2026-12-13T07:27:34Z",
  "asOfDate": "2025-12-31",
  "plant": "HZL_DEMO_01",
  "materialTypes": [
@@ -11,7 +11,7 @@
  "disclaimer": "Simulated POC data from a Neon demo database. PR, mail, push notifications and the HZL environment: Simulated - not connected. Assumptions marked * are for HZL to confirm.",
  "refresh": {
   "schedule": "daily 06:00 IST (assumed*, HZL to confirm)",
-  "lastRefresh": "2026-12-13T07:19:25Z",
+  "lastRefresh": "2026-12-13T07:27:34Z",
   "nextRefresh": "2026-12-14T06:00:00+05:30",
   "mode": "Simulated - scheduler not connected"
  },
@@ -239,6 +239,16 @@
    "name": "T3: area6 all stocked",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "T3: area_qa finding A flagged series",
+   "ok": true,
+   "detail": "8 of 10 intermittent series flagged, 606.69 Cr vs 2025 run rate"
+  },
+  {
+   "name": "T3: area_qa finding B out-of-sample choice",
+   "ok": true,
+   "detail": "3 of 4 demand types keep the published method out of sample"
   },
   {
    "name": "T3: area7 alerts",
@@ -532,8 +542,8 @@
   },
   {
    "file": "insight_alerts.json",
-   "rows": 1987,
-   "bytes": 310193,
+   "rows": 1995,
+   "bytes": 312743,
    "source": "Derived from Neon data via Context Flow (T3 insights)"
   },
   {
@@ -594,6 +604,12 @@
    "file": "insight_poc.json",
    "rows": 1,
    "bytes": 1985,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_forecast_caveats.json",
+   "rows": 1,
+   "bytes": 10545,
    "source": "Derived from Neon data via Context Flow (T3 insights)"
   }
  ],

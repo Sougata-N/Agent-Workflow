@@ -53,7 +53,7 @@ Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. 
 | insight_predicted_sm_nm.json | 7 | Area 4: active items projected to become SM/NM (or obsolete) in 3, 6 and 12 months, with a risk score and reason, from the adjusted forecast. |
 | insight_pr_advice.json | 59 | Area 5: PR advice for active, non-overstock items |
 | insight_criticality_score.json | 92 | Area 6: H/M/L overall criticality with a 0-1 score from material criticality, stockout risk, cover vs lead time and shutdown relevance. |
-| insight_alerts.json | 1987 | Area 7: alert feed |
+| insight_alerts.json | 1995 | Area 7: alert feed |
 | insight_mrp_eligibility.json | 97 | Area 8: MRP Eligible when used in at least 9 of the last 12 months and active, else Manual; with months used and a H2-vs-H1 2025 demand trend. |
 | insight_rop_review.json | 92 | Area 9: suggested ROP and safety stock vs current, flagged when they deviate by more than 10%, with the count of historical ROP changes. |
 | insight_duplicates.json | 21 | Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review. |
@@ -64,6 +64,7 @@ Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. 
 | insight_now_vs_baseline.json | 5 | Area 15: current state vs baseline for inventory value, stock-outs, SM/NM/obsolete value, forecast accuracy, % PRs per advice and working capital. |
 | insight_variable_pay.json | 1 | Area 16: illustrative quarterly variable-pay statement from NOM days cut (slabs) and SMI quarter-on-quarter change (incentive/penalty bands), paid only if both fall, net of listed initiatives. |
 | insight_poc.json | 1 | Area 17: POC results on items 1,2,4,5,8,10 and understock (Oct-Dec 2025 predicted vs actual vs 90% where measurable, else HZL inputs needed) and label scores (found/missed/false alarms) for items 3,4,10. |
+| insight_forecast_caveats.json | 1 | T2 QA findings carried into T3: intermittent 2026 planned-maintenance coverage (per-series gap, advisory demand floor and review flag) and the per-type method choice re-scored out of sample (chosen on Jan-Jun 2025, scored on Jul-Dec 2025). |
 
 ### materials.json
 - Purpose: Material master and as-of stock position with rule-based idle-day class and stock status (flags kept beside the rules; mismatches marked).
@@ -389,7 +390,7 @@ Computed by script from the published data and the forecast; rules beat source f
 ### insight_alerts.json
 - Purpose: Area 7. Area 7: alert feed - over/understock, SM/NM, predicted SM/NM, PR timing, overdue PR and PO, each with severity, owner, action and Rule or Prediction basis.
 - Grain: one row per alert
-- Rows: 1987
+- Rows: 1995
 - Source tables: materials.json, pipeline_open_pos.json, prs.json, insight_pr_advice.json, insight_predicted_sm_nm.json (Neon via Context Flow)
 - Caveats: Rule-based and prediction-based alerts are separated by the basis column. Excess-on-order is covered by OVERSTOCK with open-PO detail.
 - Fields: `material_id` (string), `alert_type` (string), `severity` (string), `owner` (string), `action` (string), `basis` (string), `detail` (string), `material_description` (string), `material_type` (string)
@@ -471,4 +472,11 @@ Computed by script from the published data and the forecast; rules beat source f
 - Rows: 1 (object, not a row table)
 - Source tables: insight_* files, scoring/test_case_labels.json (labels scoring only, not published)
 - Caveats: Labels are used only to score and are never published. Where Oct-Dec 2025 actuals are not available, the HZL inputs needed are listed.
+
+### insight_forecast_caveats.json
+- Purpose: Forecast caveats (T2 QA findings). T2 QA findings carried into T3: intermittent 2026 planned-maintenance coverage (per-series gap, advisory demand floor and review flag) and the per-type method choice re-scored out of sample (chosen on Jan-Jun 2025, scored on Jul-Dec 2025).
+- Grain: one object: two findings, one row per intermittent series and one block per demand type
+- Rows: 1 (object, not a row table)
+- Source tables: forecast.json, forecast_holdout.json, forecast_backtest.json, maintenance_requirements.json, materials.json (Neon via Context Flow)
+- Caveats: The advisory floor is not applied to the published forecast*. Out-of-sample scores use a half-year split of the same 2025 holdout, which is the only labelled period available.
 
