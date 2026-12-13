@@ -59,3 +59,49 @@ Rule*: if month m-1 deviation |actual/original-1| > 20%, month m is scaled by ac
 ## Caveats / assumptions*
 - 20% correction threshold, z=1.65, 'moving' = a 261 issue in last 180 days. Overall WAPE mixes uoms (EA/L/SET) - use per-type/material. Recalibrated band coverage is in-sample. Context Flow's own quantile band was wider than 80% for most types.
 - PR, mail, push, HZL environment: Simulated - not connected. test_case_labels not used.
+
+---
+# T3 Data-INSIGHTS report (HZL_DEMO_01, ZSPR/ZSPN)
+
+Source: published T1/T2 data + the 2026 adjusted forecast, Neon via Context Flow. As-of 2025-12-31. 17 insight files added to public/data (manifest v7, 49 files, 52 checks all ok). Labels (scoring/test_case_labels.json, 71 rows) used only to score areas 3/4/10 and never published. Rule-based results and predictions are kept separate (basis column on alerts). Built by scripts/t3_build.py; validated by scripts/t3_validate.py; 185 pytest tests pass, 21 skipped.
+
+## Headline figures
+- **Area 1 month-end inventory forecast (opening+receipts-forecast, min 0):** Jan 1,673 Cr, Feb 1,592 Cr, Mar 1,438 Cr. Backtest on Oct-Dec 2025 holdout abs value error 0.16%/0.60%/0.64% (< 1%) -> KPI 6 inventory-accuracy 99.5%.
+- **Area 2 stock status:** flagged items with reasons - 10 understock, 1 critical shortage, 6 overstock, plus DOH>180.
+- **Area 3 SM/NM/obsolete value:** SM 91.2 Cr (5), NM 71.7 Cr (4), Obsolete 280.8 Cr (12). Obsolescence conversion (newly-obsolete value) by FY in the conversion block (FY of rule obsolete-since date*).
+- **Area 4 predicted SM/NM (3/6/12m):** 7 rows from the adjusted forecast (declining demand type + projected idle). Backtest to 31 Dec 2025 recall 1.0 at every horizon; precision 1.0 at 3m, falling at 6m/12m because the conservative run-rate backtest over-flags - the production predictor uses the forecast and is more selective.
+- **Area 5 PR advice:** 59 active non-overstock items - ROP-hit date, qty to max (MOQ/multiple), Raise now + days overdue at/below ROP, shutdown and PR type.
+- **Area 6 criticality:** H/M/L score from material criticality, stockout risk, cover vs lead time, shutdown (weights 0.4/0.25/0.2/0.15*).
+- **Area 7 alerts:** over/understock, SM/NM, predicted SM/NM, PR timing, overdue PR/PO - severity, owner, action, Rule or Prediction.
+- **Area 8 MRP:** Eligible if used >=9/12 months and active, else Manual; months and H2-vs-H1 2025 trend.
+- **Area 9 ROP review:** suggested ROP/SS (avg daily demand x lead time + SS) vs current, flagged >10%, with change count.
+- **Area 10 duplicates:** 21 candidate pairs within group by normalised text (threshold 0.80*), all Needs review; 5/5 labelled duplicates found.
+- **Area 11 savings:** avoided order value 22.7 Cr vs a naive order-to-max baseline, 8%/yr holding 1.82 Cr, 6 fewer PRs.
+- **Area 12 opportunity:** 712 Cr (40.5% of inventory) = excess + SM/NM/obsolete counted once; vs 10% target; WC release phased 30/60/100%*; editable target.
+- **Area 13 budget vs actual:** CY2024/CY2025 by month, quarter, CYTD across category>group>type; consumption/PR from budgets, PO/GR from plan_vs_actual; top CYTD variances explained. Warehouse N/A in these sources.
+- **Area 14 KPIs 1-13:** baseline/target/actual/status/period; 1-3 baseline = lowest prior-FY month-end, 4 = past-FY avg, 5-11 N/A. KPIs 1-4 by warehouse/type/group/criticality; month/quarter history.
+- **Area 15 now vs baseline:** inventory, stock-outs, SM/NM/obsolete value vs lowest prior-FY month-end; accuracy and %PR-per-advice this run.
+- **Area 16 variable pay (illustrative):** NOM did not fall (DOH 116.5 vs prior-FY avg 107.6, cut -8.84) and SMI rose (+98% QoQ); both must fall, so pay = 0. Slabs/bands and Cr x 8% x rate applied; net of listed initiatives.
+- **Area 17 POC + label scores:** items 1 and 4 measurable (inventory accuracy 99.5%, predicted SM/NM backtest); items 2/5/8/understock list the HZL inputs needed for Oct-Dec 2025 actual comparison. Label scores (found/missed/false alarms): SM 5/0/0, NM 4/0/0, Obsolete 12/0/0, predicted-declining 4/0/1, duplicates 5/0/16 (16 are extra review candidates, not errors).
+
+## Forecast caveats carried from the T2 QA (insight_forecast_caveats.json)
+Both findings from the T2 verification are measured here from the published data; neither is a re-forecast.
+
+**A - intermittent 2026 planned-maintenance coverage (medium-high).** The 2025 holdout's `planned_maintenance_qty` comes from **COMPLETED** maintenance orders (294 rows, 1,015,955 units) and is therefore known only after the fact, which is why the base+planned-maintenance fallback scores monthly WAPE 0.0024 on 2025. For 2026 only **PLANNED** rows exist (222 rows, 20,751 units), so the same method forecasts about 4% of the 2025 run rate for **8 of the 10** intermittent series - **606.69 Cr** of 2026 demand unforecast against that run rate. Each series carries its coverage ratio, the maintenance share of 2025 demand, an advisory demand floor (the 2025 run rate), the gap in quantity and INR, and a review flag. The published 2026 forecast is **left as built**: the floor is advisory, not a silent re-forecast, and a test asserts the floor was not applied. Each flagged material raises a `MAINTENANCE_PLAN_INCOMPLETE` alert in area 7 (severity High, basis Prediction, owner Maintenance planner) so the item cannot quietly drive a PR. Ask of HZL: load the 2026 maintenance plan for these materials, or confirm the 2025 run rate as the floor*.
+
+**B - the per-type method is scored on the data it was chosen on (low).** The published per-type method and its WAPE both come from the full 2025 holdout, so that score is in-sample. Re-choosing on Jan-Jun 2025 and scoring on Jul-Dec 2025 gives the out-of-sample figure, published beside the in-sample one:
+
+| Demand type | Published choice (in-sample) | In-sample score | Out-of-sample pick | Out-of-sample score of the published choice | Same? |
+|---|---|---|---|---|---|
+| steady | model | 0.1284 | base_plus_pm | 0.1344 | no |
+| variable | model | 0.1017 | model | 0.1041 | yes |
+| declining | croston_sba | 0.4014 | croston_sba | 0.7724 | yes |
+| intermittent | base_plus_pm | 0.0024 | base_plus_pm | 0.0025 | yes |
+
+Three of four demand types keep their method out of sample. Steady would pick `base_plus_pm` on a Jan-Jun fit, and `declining` shows the largest in-sample optimism (0.40 -> 0.77), so that type's accuracy should be read as the out-of-sample figure.
+
+## Caveats / assumptions*
+- Holding rate 8%/yr; duplicate threshold 0.80; criticality weights; WC release phasing; opportunity 10% target; FY basis for obsolescence conversion; NOM=DOH and SMI prior-quarter basis for variable pay - all HZL to confirm.
+- The advisory demand floor in finding A is not applied to the published forecast*. Finding B's out-of-sample split uses two halves of the same 2025 holdout, the only labelled period available.
+- Equipment criticality folded into shutdown/material weights (no material-equipment link in HZL_DEMO_01)*. Warehouse is N/A in the budget/plan sources.
+- PR, mail, push, HZL environment: Simulated - not connected. Labels never published.

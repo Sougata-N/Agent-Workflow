@@ -232,7 +232,7 @@ def test_shutdowns_2022_2026_and_pr_flag():
 # ---------- manifest and SCHEMA v5 ----------
 def test_manifest_contract():
     m = raw("manifest.json")
-    assert m["version"] in (5, 6) and m["plant"] == PLANT and m["asOfDate"] == "2025-12-31"
+    assert m["version"] in (5, 6, 7) and m["plant"] == PLANT and m["asOfDate"] == "2025-12-31"
     assert m["source"]["database"].startswith("Neon") and m["source"]["via"] == "Context Flow"
     r = m["refresh"]
     assert r["lastRefresh"] and r["nextRefresh"].endswith("06:00:00+05:30") and "*" in r["schedule"]
@@ -247,7 +247,7 @@ def test_manifest_contract():
 
 def test_schema_md_v5_matches_files():
     s = open(os.path.join(D, "SCHEMA.md")).read()
-    assert s.startswith(("# public/data SCHEMA (v5)", "# public/data SCHEMA (v6)"))
+    assert s.startswith(("# public/data SCHEMA (v5)", "# public/data SCHEMA (v6)", "# public/data SCHEMA (v7)"))
     assert "manifest.json" in s and "Simulated - not connected" in s and "uom" in s
     man = raw("manifest.json")
     for f in man["files"]:
