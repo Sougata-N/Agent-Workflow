@@ -22,7 +22,12 @@ docker compose up --build   # serves public/ on :8080
 `make ci` runs the five gates in that order. Ruff and mypy are configured in `pyproject.toml`.
 
 ## CI
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: install,
+The pipeline definition is staged at `docs/ci/ci.yml` and belongs at
+`.github/workflows/ci.yml`; the GitHub app connected to this workspace has no
+`workflow` scope, so it cannot write that path. `docs/ci/README.md` has the one
+command that installs it. Until then Actions runs nothing on a pull request.
+
+It runs on every pull request and on pushes to `main`: install,
 build (compile), type-check, lint, test, validate `public/data`, and a check that no
 credential or raw extract is committed under `public/`. Any failing step fails the build.
 The full data build is not run in CI — it needs `.cache/*.csv` from Context Flow, which CI
