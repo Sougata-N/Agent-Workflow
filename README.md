@@ -21,6 +21,13 @@ docker compose up --build   # serves public/ on :8080
 ```
 `make ci` runs the five gates in that order. Ruff and mypy are configured in `pyproject.toml`.
 
+## Configuration
+`cp .env.example .env`, then edit. `.env.example` names every variable the code reads, with a
+placeholder and a comment saying what it is and where to get it; `tests/test_env_example.py`
+fails the build if a variable is read but undocumented. This repository stores no credential:
+the Neon connection is the Context Flow integration in the cohort workspace, and the build
+reads CSVs already in git-ignored `.cache/`. `.env` is git-ignored and must never be committed.
+
 ## CI
 The pipeline definition is staged at `docs/ci/ci.yml` and belongs at
 `.github/workflows/ci.yml`; the GitHub app connected to this workspace has no
