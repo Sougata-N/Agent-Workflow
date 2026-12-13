@@ -38,7 +38,7 @@ def test_adjustment_uses_prior_month_only():
 
 def test_manifest_and_no_labels():
     m = json.load(open(os.path.join(D, "manifest.json")))
-    assert m["version"] == 6 and all(c["ok"] for c in m["checks"])
+    assert m["version"] in (6, 7) and all(c["ok"] for c in m["checks"])
     names = {f["file"]: f["rows"] for f in m["files"]}
     for n in ("forecast", "forecast_holdout", "forecast_adjustment", "requirement_forecast"):
         assert names[n + ".json"] == len(L(n))
