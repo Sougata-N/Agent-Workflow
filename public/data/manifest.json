@@ -1,6 +1,6 @@
 {
- "version": 6,
- "generatedAt": "2026-12-12T18:36:17Z",
+ "version": 7,
+ "generatedAt": "2026-12-13T07:19:25Z",
  "asOfDate": "2025-12-31",
  "plant": "HZL_DEMO_01",
  "materialTypes": [
@@ -11,8 +11,8 @@
  "disclaimer": "Simulated POC data from a Neon demo database. PR, mail, push notifications and the HZL environment: Simulated - not connected. Assumptions marked * are for HZL to confirm.",
  "refresh": {
   "schedule": "daily 06:00 IST (assumed*, HZL to confirm)",
-  "lastRefresh": "2026-12-12T18:36:17Z",
-  "nextRefresh": "2026-12-13T06:00:00+05:30",
+  "lastRefresh": "2026-12-13T07:19:25Z",
+  "nextRefresh": "2026-12-14T06:00:00+05:30",
   "mode": "Simulated - scheduler not connected"
  },
  "source": {
@@ -209,6 +209,96 @@
    "name": "T2 public/: every file parses, <15MB, no credentials/SQL/labels/all-plants rows",
    "ok": true,
    "detail": "ok"
+  },
+  {
+   "name": "T3: area1 three months",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area2 flagged rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area3 classes present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area4 predicted rows",
+   "ok": true,
+   "detail": "7 rows"
+  },
+  {
+   "name": "T3: area5 rows",
+   "ok": true,
+   "detail": "59 rows"
+  },
+  {
+   "name": "T3: area6 all stocked",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area7 alerts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area8 all materials",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area9 rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area10 pairs",
+   "ok": true,
+   "detail": "21 pairs"
+  },
+  {
+   "name": "T3: area10 pairs",
+   "ok": true,
+   "detail": "21 pairs"
+  },
+  {
+   "name": "T3: area11 summary",
+   "ok": true,
+   "detail": "227009047.09"
+  },
+  {
+   "name": "T3: area12 opp pct",
+   "ok": true,
+   "detail": "40.47%"
+  },
+  {
+   "name": "T3: area13 rows",
+   "ok": true,
+   "detail": "811 rows"
+  },
+  {
+   "name": "T3: area14 13 kpis",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area15 rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "T3: area16 payable",
+   "ok": true,
+   "detail": "payable=False"
+  },
+  {
+   "name": "T3: area17 scored",
+   "ok": true,
+   "detail": ""
   }
  ],
  "files": [
@@ -403,6 +493,108 @@
    "rows": 76,
    "bytes": 16535,
    "source": "Neon neondb.public via Context Flow (AutoML experiment 6b1d8c65f624f0875def47cb)"
+  },
+  {
+   "file": "insight_inventory_forecast.json",
+   "rows": 3,
+   "bytes": 910,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_stock_status.json",
+   "rows": 35,
+   "bytes": 8022,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_sm_nm_obsolete.json",
+   "rows": 3,
+   "bytes": 687,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_predicted_sm_nm.json",
+   "rows": 7,
+   "bytes": 2266,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_pr_advice.json",
+   "rows": 59,
+   "bytes": 12162,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_criticality_score.json",
+   "rows": 92,
+   "bytes": 10195,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_alerts.json",
+   "rows": 1987,
+   "bytes": 310193,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_mrp_eligibility.json",
+   "rows": 97,
+   "bytes": 10331,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_rop_review.json",
+   "rows": 92,
+   "bytes": 11570,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_duplicates.json",
+   "rows": 21,
+   "bytes": 3111,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_savings.json",
+   "rows": 38,
+   "bytes": 3760,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_opportunity.json",
+   "rows": 27,
+   "bytes": 2979,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_budget_vs_actual.json",
+   "rows": 811,
+   "bytes": 150804,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_kpis.json",
+   "rows": 13,
+   "bytes": 16666,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_now_vs_baseline.json",
+   "rows": 5,
+   "bytes": 686,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_variable_pay.json",
+   "rows": 1,
+   "bytes": 596,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
+  },
+  {
+   "file": "insight_poc.json",
+   "rows": 1,
+   "bytes": 1985,
+   "source": "Derived from Neon data via Context Flow (T3 insights)"
   }
  ],
  "forecast": {
@@ -439,5 +631,10 @@
    "variable": 0.8
   },
   "label": "backtest figures are BACKTEST; 2026 figures are forecast"
+ },
+ "insights": {
+  "areas": 17,
+  "note": "Insights computed from published data and the forecast. Rule-based results and predictions are separated. Labels are scoring only.",
+  "labelScoring": "found/missed/false-alarms for areas 3,4,10 in insight_poc.json"
  }
 }

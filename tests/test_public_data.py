@@ -3,7 +3,7 @@ D = os.path.join(os.path.dirname(__file__), "..", "public", "data")
 def load(n): return json.load(open(os.path.join(D, n)))
 def test_manifest_rowcounts():
     m = load("manifest.json")
-    assert m["plant"] == "HZL_DEMO_01" and m["version"] in (5, 6)
+    assert m["plant"] == "HZL_DEMO_01" and m["version"] in (5, 6, 7)
     for f in m["files"]:
         d = load(f["file"])
         n = len(d["rows"]) if "columns" in d else f["rows"]

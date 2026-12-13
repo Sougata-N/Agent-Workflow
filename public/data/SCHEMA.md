@@ -1,6 +1,6 @@
-# public/data SCHEMA (v6)
+# public/data SCHEMA (v7)
 
-Source: Neon `neondb.public` through Context Flow (fresh syncs on 2026-12-12). Plant HZL_DEMO_01 only, material types ZSPR and ZSPN, no all-plants rows. Data as of **2025-12-31** (latest month-end in Neon).  
+Source: Neon `neondb.public` through Context Flow (fresh syncs on 2026-12-12; T3 insights added 2026-12-13). Plant HZL_DEMO_01 only, material types ZSPR and ZSPN, no all-plants rows. Data as of **2025-12-31** (latest month-end in Neon).  
 Every file is `{file, asOf, columns[], rows[][]}` (compact JSON, dates YYYY-MM-DD, missing = null) except `dims.json` (object of lists) and `manifest.json`.
 Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. Value is INR. `*` = assumed, HZL to confirm. PR, mail, push and the HZL environment: **Simulated - not connected**.
 
@@ -47,6 +47,23 @@ Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. 
 | requirement_forecast.json | 291 | Requirement per material and plant cumulative 2026-01-01 to 31 Mar / 30 Jun / 31 Dec 2026: gross, safety stock from lead-time mean/spread, stock, open PO due, net (min 0), INR, first shortage date and PR date |
 | forecast_backtest.json | 1 | Backtest metrics (BACKTEST): daily MAE/WAPE/bias, WAPE at 90/180/365 days and monthly WAPE, by demand type, material group, XYZ, class and shutdown day vs naive, seasonal naive, average rate, Croston/SBA, base+planned maintenance; method chosen per demand type; P10-P90 coverage before/after recalibration |
 | forecast_series.json | 76 | Series master for the forecast: demand type (classified from training period only), method chosen for 2026, per-series 2025 backtest WAPE for model and baselines |
+| insight_inventory_forecast.json | 3 | Area 1: projected month-end inventory value for Jan-Mar 2026 = opening + receipts (open POs due) |
+| insight_stock_status.json | 35 | Area 2: items flagged understock, critical shortage, overstock or DOH over 180 days, each with its reason (rule-based). |
+| insight_sm_nm_obsolete.json | 3 | Area 3: SM, NM and obsolete item count and INR value at 2025-12-31 (rule-based idle bands). |
+| insight_predicted_sm_nm.json | 7 | Area 4: active items projected to become SM/NM (or obsolete) in 3, 6 and 12 months, with a risk score and reason, from the adjusted forecast. |
+| insight_pr_advice.json | 59 | Area 5: PR advice for active, non-overstock items |
+| insight_criticality_score.json | 92 | Area 6: H/M/L overall criticality with a 0-1 score from material criticality, stockout risk, cover vs lead time and shutdown relevance. |
+| insight_alerts.json | 1987 | Area 7: alert feed |
+| insight_mrp_eligibility.json | 97 | Area 8: MRP Eligible when used in at least 9 of the last 12 months and active, else Manual; with months used and a H2-vs-H1 2025 demand trend. |
+| insight_rop_review.json | 92 | Area 9: suggested ROP and safety stock vs current, flagged when they deviate by more than 10%, with the count of historical ROP changes. |
+| insight_duplicates.json | 21 | Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review. |
+| insight_savings.json | 38 | Area 11: savings from advised vs a naive order-to-max baseline |
+| insight_opportunity.json | 27 | Area 12: inventory-reduction opportunity = excess plus SM/NM/obsolete value, each material counted once, with INR, % of inventory vs a 10% target and phased working-capital release. |
+| insight_budget_vs_actual.json | 811 | Area 13: budget vs actual for CY2024 and CY2025 by month, quarter and calendar-YTD, across category > group > type |
+| insight_kpis.json | 13 | Area 14: KPIs 1-13 with baseline, target, actual, status and period. KPIs 1-3 baseline = lowest prior-FY month-end; 4 = past-FY average; 5-11 baseline N/A (process/model). KPIs 1-4 broken down by dimension. |
+| insight_now_vs_baseline.json | 5 | Area 15: current state vs baseline for inventory value, stock-outs, SM/NM/obsolete value, forecast accuracy, % PRs per advice and working capital. |
+| insight_variable_pay.json | 1 | Area 16: illustrative quarterly variable-pay statement from NOM days cut (slabs) and SMI quarter-on-quarter change (incentive/penalty bands), paid only if both fall, net of listed initiatives. |
+| insight_poc.json | 1 | Area 17: POC results on items 1,2,4,5,8,10 and understock (Oct-Dec 2025 predicted vs actual vs 90% where measurable, else HZL inputs needed) and label scores (found/missed/false alarms) for items 3,4,10. |
 
 ### materials.json
 - Purpose: Material master and as-of stock position with rule-based idle-day class and stock status (flags kept beside the rules; mismatches marked).
@@ -316,3 +333,142 @@ Method per demand type (2025 holdout): declining -> croston_sba (daily_wape 0.40
 - Fields: `series_id` (number), `material_id` (number), `plant_id` (number), `demand_type_backtest` (number), `demand_type_forecast` (number), `zero_share_train` (number), `top5pct_share` (number), `cv_nonshutdown` (number), `yoy_ratio` (number), `material_type` (number), `material_group` (number), `xyz_class` (number), `rule_class` (number), `uom` (number), `unit_cost_inr` (number), `criticality` (number), `method_2026` (number), `wape_2025_model` (number), `wape_2025_naive` (number), `wape_2025_snaive365` (number), `wape_2025_base_plus_pm` (number), `bias_2025_model` (number), `mae_2025_model` (number)
 
 Quantities are in the material's `uom` (EA, L, SET); value columns are INR. `*` = assumed, HZL to confirm: monthly correction threshold 20%, z = 1.65 for safety stock, moving item = a 261 issue in the last 180 days of history. PR, mail, push and the HZL environment: **Simulated - not connected**.
+
+## Insight files (T3)
+
+Computed by script from the published data and the forecast; rules beat source flags. Each insight row carries its reason. `*` = assumed, HZL to confirm. Labels (`scoring/test_case_labels.json`) are used only to score areas 3/4/10 and are never published.
+
+### insight_inventory_forecast.json
+- Purpose: Area 1. Area 1: projected month-end inventory value for Jan-Mar 2026 = opening + receipts (open POs due) - forecast consumption, floored at 0.
+- Grain: one row per forecast month
+- Rows: 3
+- Source tables: materials.json, forecast.json, pipeline_open_pos.json, stock_history.json (Neon via Context Flow)
+- Caveats: Projected on the adjusted forecast; value in INR. Backtest (BACKTEST) walks the same method on the Oct-Dec 2025 holdout vs actual month-end closing.
+- Fields: `month` (string), `projected_opening_value_inr` (number), `receipts_value_inr` (number), `forecast_consumption_value_inr` (number), `projected_closing_value_inr` (number), `lines_at_zero` (number)
+
+### insight_stock_status.json
+- Purpose: Area 2. Area 2: items flagged understock, critical shortage, overstock or DOH over 180 days, each with its reason (rule-based).
+- Grain: one row per flagged material
+- Rows: 35
+- Source tables: materials.json (Neon via Context Flow)
+- Caveats: Rules beat source flags. DOH from last-365d net consumption; blank when no demand. Only in-totals (stocked) materials.
+- Fields: `plant_id` (string), `material_id` (string), `material_description` (string), `material_type` (string), `material_group` (string), `uom` (string), `criticality` (string), `available_qty` (number), `safety_stock_qty` (number), `reorder_point_qty` (number), `max_stock_qty` (number), `inventory_value_inr` (number), `days_on_hand` (number), `status` (string), `doh_over_180` (string), `rule_class` (string), `reason` (string)
+
+### insight_sm_nm_obsolete.json
+- Purpose: Area 3. Area 3: SM, NM and obsolete item count and INR value at 2025-12-31 (rule-based idle bands).
+- Grain: one row per class (SM/NM/OBSOLETE)
+- Rows: 3
+- Source tables: materials.json, obsolete_since.json (Neon via Context Flow)
+- Caveats: Rules beat source flags. Value in INR; quantity is not summed across mixed uoms. Obsolescence conversion (newly-obsolete value by FY*) in the conversion block.
+- Fields: `rule_class` (string), `materials` (number), `value_inr` (number)
+
+### insight_predicted_sm_nm.json
+- Purpose: Area 4. Area 4: active items projected to become SM/NM (or obsolete) in 3, 6 and 12 months, with a risk score and reason, from the adjusted forecast.
+- Grain: one row per material x horizon that is predicted to lapse
+- Rows: 7
+- Source tables: materials.json, forecast.json, forecast_series.json (Neon via Context Flow)
+- Caveats: Projection carries the last expected demand day from the forecast; risk from demand type and 2025 backtest WAPE. Backtest (BACKTEST) trains to 2024-12-31 and scores on 2025-03/06/12 month-ends.
+- Fields: `material_id` (string), `material_description` (string), `material_type` (string), `material_group` (string), `uom` (string), `criticality` (string), `inventory_value_inr` (number), `horizon` (string), `horizon_end` (string), `projected_idle_days` (number), `predicted_class` (string), `demand_type` (string), `risk_score` (number), `risk_level` (string), `reason` (string)
+
+### insight_pr_advice.json
+- Purpose: Area 5. Area 5: PR advice for active, non-overstock items - date stock plus pipeline reaches ROP, quantity to max (MOQ and multiple applied), 'Raise now' with days overdue at or below ROP, shutdown flag and PR type.
+- Grain: one row per advised material
+- Rows: 59
+- Source tables: materials.json, forecast.json, pipeline_open_pos.json, requirement_forecast.json (Neon via Context Flow)
+- Caveats: Projected position = stock + open PO due by date - cumulative adjusted forecast. PR date = ROP hit date - (lead time mean + 1 sd). PR type proposed from material type/shutdown*.
+- Fields: `material_id` (string), `material_description` (string), `material_type` (string), `material_group` (string), `uom` (string), `criticality` (string), `available_qty` (number), `reorder_point_qty` (number), `max_stock_qty` (number), `min_order_qty` (number), `order_multiple` (number), `recommended_qty` (number), `rop_hit_date` (string), `pr_date` (string), `action` (string), `days_overdue` (number), `lead_time_mean_days` (number), `shutdown_material` (string), `pr_type` (string), `recommended_value_inr` (number)
+
+### insight_criticality_score.json
+- Purpose: Area 6. Area 6: H/M/L overall criticality with a 0-1 score from material criticality, stockout risk, cover vs lead time and shutdown relevance.
+- Grain: one row per stocked material
+- Rows: 92
+- Source tables: materials.json, requirement_forecast.json (Neon via Context Flow)
+- Caveats: Equipment criticality is folded into the shutdown and material-criticality weights (no direct material-equipment link in HZL_DEMO_01)*. Weights 0.4/0.25/0.2/0.15; HZL to confirm*.
+- Fields: `material_id` (string), `material_description` (string), `material_type` (string), `material_criticality` (string), `material_crit_weight` (number), `stockout_risk` (number), `cover_vs_lead` (number), `shutdown_weight` (number), `criticality_score` (number), `criticality_level` (string), `lead_time_mean_days` (number), `days_on_hand` (number), `shutdown_material` (string)
+
+### insight_alerts.json
+- Purpose: Area 7. Area 7: alert feed - over/understock, SM/NM, predicted SM/NM, PR timing, overdue PR and PO, each with severity, owner, action and Rule or Prediction basis.
+- Grain: one row per alert
+- Rows: 1987
+- Source tables: materials.json, pipeline_open_pos.json, prs.json, insight_pr_advice.json, insight_predicted_sm_nm.json (Neon via Context Flow)
+- Caveats: Rule-based and prediction-based alerts are separated by the basis column. Excess-on-order is covered by OVERSTOCK with open-PO detail.
+- Fields: `material_id` (string), `alert_type` (string), `severity` (string), `owner` (string), `action` (string), `basis` (string), `detail` (string), `material_description` (string), `material_type` (string)
+
+### insight_mrp_eligibility.json
+- Purpose: Area 8. Area 8: MRP Eligible when used in at least 9 of the last 12 months and active, else Manual; with months used and a H2-vs-H1 2025 demand trend.
+- Grain: one row per material
+- Rows: 97
+- Source tables: materials.json, consumption_daily.json (Neon via Context Flow)
+- Caveats: Months counted from 261 issues in 2025. Trend is H2/H1 2025 issue qty (>+/-10%).
+- Fields: `material_id` (string), `material_description` (string), `material_type` (string), `uom` (string), `rule_class` (string), `months_used_last_12` (number), `mrp_recommendation` (string), `demand_trend` (string), `issue_qty_h1_2025` (number), `issue_qty_h2_2025` (number)
+
+### insight_rop_review.json
+- Purpose: Area 9. Area 9: suggested ROP and safety stock vs current, flagged when they deviate by more than 10%, with the count of historical ROP changes.
+- Grain: one row per stocked material
+- Rows: 92
+- Source tables: materials.json, rop_history.json, requirement_forecast.json, consumption_daily.json (Neon via Context Flow)
+- Caveats: Suggested ROP = avg daily demand (2025) x lead-time mean + suggested safety stock (z=1.65*). ROP history detail in rop_history.json.
+- Fields: `material_id` (string), `material_description` (string), `material_type` (string), `uom` (string), `avg_daily_demand` (number), `lead_time_mean_days` (number), `current_rop` (number), `suggested_rop` (number), `rop_deviation_pct` (number), `current_safety_stock` (number), `suggested_safety_stock` (number), `ss_deviation_pct` (number), `review_flag` (string), `rop_change_count` (number)
+
+### insight_duplicates.json
+- Purpose: Area 10. Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review.
+- Grain: one row per candidate duplicate pair
+- Rows: 21
+- Source tables: materials.json (Neon via Context Flow)
+- Caveats: Score = 1 - Levenshtein distance / length on tokens lowercased and sorted. Threshold 0.80*. Pairs are candidates for human review, not confirmed duplicates.
+- Fields: `material_group` (string), `material_id_a` (string), `material_id_b` (string), `description_a` (string), `description_b` (string), `similarity_score` (number), `status` (string), `a_has_stock` (string), `b_has_stock` (string)
+
+### insight_savings.json
+- Purpose: Area 11. Area 11: savings from advised vs a naive order-to-max baseline - avoided order value, PR-count reduction and 8%/yr holding benefit.
+- Grain: one row per active non-overstock material where advice differs from the baseline
+- Rows: 38
+- Source tables: insight_pr_advice.json, materials.json (Neon via Context Flow)
+- Caveats: Baseline is order-to-max for every active non-overstock item; advised is the triggered, MOQ-optimised PR advice. Holding = 8%/yr on avoided order value (HZL to confirm*).
+- Fields: `material_id` (string), `material_description` (string), `material_type` (string), `uom` (string), `baseline_order_to_max_qty` (number), `advised_qty` (number), `order_value_saving_inr` (number)
+
+### insight_opportunity.json
+- Purpose: Area 12. Area 12: inventory-reduction opportunity = excess plus SM/NM/obsolete value, each material counted once, with INR, % of inventory vs a 10% target and phased working-capital release.
+- Grain: one row per opportunity material
+- Rows: 27
+- Source tables: materials.json (Neon via Context Flow)
+- Caveats: Opportunity counts each material once. Percentage recomputed from totals. Target and release phasing are editable assumptions (HZL to confirm*).
+- Fields: `material_id` (string), `opportunity_value_inr` (number), `category` (string), `material_description` (string), `material_type` (string), `material_group` (string)
+
+### insight_budget_vs_actual.json
+- Purpose: Area 13. Area 13: budget vs actual for CY2024 and CY2025 by month, quarter and calendar-YTD, across category > group > type - consumption and PR from budgets, PO and GR from plan vs actual.
+- Grain: period_type x period x category x group x type
+- Rows: 811
+- Source tables: budgets.json, plan_vs_actual.json, categories.json (Neon via Context Flow)
+- Caveats: Consumption/PR budget and actual from budgets; PO/GR from plan_vs_actual (both are INR). Category mapping proposed*. Warehouse not in these sources (N/A). Variance = Plan - PO (positive = under plan).
+- Fields: `period_type` (string), `period` (string), `business_category` (string), `material_group` (string), `material_type` (string), `consumption_budget_inr` (number), `actual_consumption_inr` (number), `pr_budget_inr` (number), `actual_pr_inr` (number), `plan_value_inr` (number), `actual_po_value_inr` (number), `actual_gr_value_inr` (number), `consumption_variance_inr` (number), `pr_variance_inr` (number), `po_variance_plan_minus_po_inr` (number)
+
+### insight_kpis.json
+- Purpose: Area 14. Area 14: KPIs 1-13 with baseline, target, actual, status and period. KPIs 1-3 baseline = lowest prior-FY month-end; 4 = past-FY average; 5-11 baseline N/A (process/model). KPIs 1-4 broken down by dimension.
+- Grain: one row per KPI (1-13)
+- Rows: 13
+- Source tables: kpis.json and the insight files (Neon via Context Flow)
+- Caveats: Model/process KPIs (5-11) are computed in this run; source-series KPIs (1-4, 12, 13) read inventory_kpi_monthly. Small-base percentages show the INR base in by_dimension. Targets per the HZL brief*.
+- Fields: `kpi_no` (number), `kpi_name` (string), `source_kpi_code` (string), `unit` (string), `baseline` (number), `actual` (number), `target` (string), `good_direction` (string), `status` (string), `period` (string), `has_source_series` (string)
+
+### insight_now_vs_baseline.json
+- Purpose: Area 15. Area 15: current state vs baseline for inventory value, stock-outs, SM/NM/obsolete value, forecast accuracy, % PRs per advice and working capital.
+- Grain: one row per metric
+- Rows: 5
+- Source tables: kpis.json, insight_kpis.json (Neon via Context Flow)
+- Caveats: Baseline = lowest prior-FY (FY2024-25) month-end for value metrics. Accuracy and %PR per advice are this run's computed KPIs (no prior baseline).
+- Fields: `metric` (string), `source_kpi_code` (string), `baseline` (number), `now` (number), `change` (number)
+
+### insight_variable_pay.json
+- Purpose: Area 16. Area 16: illustrative quarterly variable-pay statement from NOM days cut (slabs) and SMI quarter-on-quarter change (incentive/penalty bands), paid only if both fall, net of listed initiatives.
+- Grain: one quarterly statement
+- Rows: 1 (object, not a row table)
+- Source tables: insight_kpis.json, kpis.json, initiatives.json (Neon via Context Flow)
+- Caveats: Illustrative figures. Slabs and bands per the HZL brief; NOM=DOH and SMI prior-quarter basis are assumptions*.
+
+### insight_poc.json
+- Purpose: Area 17. Area 17: POC results on items 1,2,4,5,8,10 and understock (Oct-Dec 2025 predicted vs actual vs 90% where measurable, else HZL inputs needed) and label scores (found/missed/false alarms) for items 3,4,10.
+- Grain: one object
+- Rows: 1 (object, not a row table)
+- Source tables: insight_* files, scoring/test_case_labels.json (labels scoring only, not published)
+- Caveats: Labels are used only to score and are never published. Where Oct-Dec 2025 actuals are not available, the HZL inputs needed are listed.
+
