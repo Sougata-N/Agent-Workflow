@@ -84,7 +84,24 @@ Source: published T1/T2 data + the 2026 adjusted forecast, Neon via Context Flow
 - **Area 16 variable pay (illustrative):** NOM did not fall (DOH 116.5 vs prior-FY avg 107.6, cut -8.84) and SMI rose (+98% QoQ); both must fall, so pay = 0. Slabs/bands and Cr x 8% x rate applied; net of listed initiatives.
 - **Area 17 POC + label scores:** items 1 and 4 measurable (inventory accuracy 99.5%, predicted SM/NM backtest); items 2/5/8/understock list the HZL inputs needed for Oct-Dec 2025 actual comparison. Label scores (found/missed/false alarms): SM 5/0/0, NM 4/0/0, Obsolete 12/0/0, predicted-declining 4/0/1, duplicates 5/0/16 (16 are extra review candidates, not errors).
 
+## Forecast caveats carried from the T2 QA (insight_forecast_caveats.json)
+Both findings from the T2 verification are measured here from the published data; neither is a re-forecast.
+
+**A - intermittent 2026 planned-maintenance coverage (medium-high).** The 2025 holdout's `planned_maintenance_qty` comes from **COMPLETED** maintenance orders (294 rows, 1,015,955 units) and is therefore known only after the fact, which is why the base+planned-maintenance fallback scores monthly WAPE 0.0024 on 2025. For 2026 only **PLANNED** rows exist (222 rows, 20,751 units), so the same method forecasts about 4% of the 2025 run rate for **8 of the 10** intermittent series - **606.69 Cr** of 2026 demand unforecast against that run rate. Each series carries its coverage ratio, the maintenance share of 2025 demand, an advisory demand floor (the 2025 run rate), the gap in quantity and INR, and a review flag. The published 2026 forecast is **left as built**: the floor is advisory, not a silent re-forecast, and a test asserts the floor was not applied. Each flagged material raises a `MAINTENANCE_PLAN_INCOMPLETE` alert in area 7 (severity High, basis Prediction, owner Maintenance planner) so the item cannot quietly drive a PR. Ask of HZL: load the 2026 maintenance plan for these materials, or confirm the 2025 run rate as the floor*.
+
+**B - the per-type method is scored on the data it was chosen on (low).** The published per-type method and its WAPE both come from the full 2025 holdout, so that score is in-sample. Re-choosing on Jan-Jun 2025 and scoring on Jul-Dec 2025 gives the out-of-sample figure, published beside the in-sample one:
+
+| Demand type | Published choice (in-sample) | In-sample score | Out-of-sample pick | Out-of-sample score of the published choice | Same? |
+|---|---|---|---|---|---|
+| steady | model | 0.1284 | base_plus_pm | 0.1344 | no |
+| variable | model | 0.1017 | model | 0.1041 | yes |
+| declining | croston_sba | 0.4014 | croston_sba | 0.7724 | yes |
+| intermittent | base_plus_pm | 0.0024 | base_plus_pm | 0.0025 | yes |
+
+Three of four demand types keep their method out of sample. Steady would pick `base_plus_pm` on a Jan-Jun fit, and `declining` shows the largest in-sample optimism (0.40 -> 0.77), so that type's accuracy should be read as the out-of-sample figure.
+
 ## Caveats / assumptions*
 - Holding rate 8%/yr; duplicate threshold 0.80; criticality weights; WC release phasing; opportunity 10% target; FY basis for obsolescence conversion; NOM=DOH and SMI prior-quarter basis for variable pay - all HZL to confirm.
+- The advisory demand floor in finding A is not applied to the published forecast*. Finding B's out-of-sample split uses two halves of the same 2025 holdout, the only labelled period available.
 - Equipment criticality folded into shutdown/material weights (no material-equipment link in HZL_DEMO_01)*. Warehouse is N/A in the budget/plan sources.
 - PR, mail, push, HZL environment: Simulated - not connected. Labels never published.
