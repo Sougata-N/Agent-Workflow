@@ -21,6 +21,24 @@ docker compose up --build   # serves public/ on :8080
 ```
 `make ci` runs the five gates in that order. Ruff and mypy are configured in `pyproject.toml`.
 
+## Container
+`Dockerfile` is multi-stage and builds from a clean checkout with no host state:
+`.dockerignore` keeps `.env`, `.cache/`, `scoring/` and any local virtualenv out of the
+build context, and the stages copy explicit paths rather than the whole tree.
+
+- **deps** - base image pinned by tag *and* digest (`ARG PYTHON_IMAGE`); installs
+  `requirements-dev.txt` into `/opt/venv` from the requirements files alone, so editing a
+  script does not reinstall pandas.
+- **build** - compiles every script and runs `scripts/t3_validate.py`; a tree whose
+  published data does not reconcile cannot produce an image. The full data refresh is not
+  run, for the same reason CI does not run it: it needs `.cache/*.csv`.
+- **runtime** - only `public/` is copied across, owned by root and served by an
+  unprivileged `app` user (uid 10001). `EXPOSE 8080`; the `HEALTHCHECK` fetches
+  `/data/manifest.json` and fails if it is not served, not merely if the port is open.
+
+To move the base image, resolve the new digest and change `PYTHON_IMAGE`.
+`tests/test_dockerfile.py` pins these properties.
+
 ## Configuration
 `cp .env.example .env`, then edit. `.env.example` names every variable the code reads, with a
 placeholder and a comment saying what it is and where to get it; `tests/test_env_example.py`

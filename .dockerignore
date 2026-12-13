@@ -1,0 +1,30 @@
+# Keep the build context to what is committed. Everything here is either host
+# state (a local venv, a downloaded extract) or something that must never reach
+# an image; the Dockerfile also copies explicit paths rather than `COPY . .`.
+.git
+.gitignore
+
+# Host state: local environments and tool caches.
+.venv/
+.tools/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Never in an image: credentials, raw extracts, scoring labels.
+.env
+.cache/
+raw/
+scoring/
+
+# Not needed to build or serve.
+docs/
+sql/
+Makefile
+README.md
+docker-compose.yml
+Dockerfile
+.dockerignore
