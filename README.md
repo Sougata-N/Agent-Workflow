@@ -10,9 +10,26 @@ Plant **HZL_DEMO_01**, material types **ZSPR / ZSPN**. Source: Neon `neondb.publ
 
 ## Commands
 ```
-pip install -r requirements.txt
+pip install -r requirements-dev.txt                         # runtime + ruff, mypy, pyyaml
 python scripts/build_all.py && python scripts/finalize.py   # needs .cache/facts.csv, materials.csv, cons.csv
-python -m pytest -q tests
+python -m compileall -q scripts tests                       # build gate
+mypy scripts tests                                          # type-check
+ruff check .                                                # lint
+python -m pytest -q tests                                   # test
+python scripts/t3_validate.py                               # validate public/data
 docker compose up --build   # serves public/ on :8080
 ```
+`make ci` runs the five gates in that order. Ruff and mypy are configured in `pyproject.toml`.
+
+## CI
+The pipeline definition is staged at `docs/ci/ci.yml` and belongs at
+`.github/workflows/ci.yml`; the GitHub app connected to this workspace has no
+`workflow` scope, so it cannot write that path. `docs/ci/README.md` has the one
+command that installs it. Until then Actions runs nothing on a pull request.
+
+It runs on every pull request and on pushes to `main`: install,
+build (compile), type-check, lint, test, validate `public/data`, and a check that no
+credential or raw extract is committed under `public/`. Any failing step fails the build.
+The full data build is not run in CI — it needs `.cache/*.csv` from Context Flow, which CI
+cannot reach — so CI compiles every script and validates the committed artifacts instead.
 Refresh: daily 06:00 IST (assumed*, simulated - scheduler not connected). PR, mail, push and the HZL environment: Simulated - not connected.

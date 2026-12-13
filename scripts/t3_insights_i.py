@@ -12,7 +12,7 @@ Finding B - the per-type method was chosen on the same 2025 holdout it is scored
 This module re-runs the choice out of sample: pick the method on Jan-Jun 2025, score
 it on Jul-Dec 2025, and report that score next to the in-sample one.
 """
-import pandas as pd, numpy as np
+import numpy as np
 from t3_lib import L, Lobj, write_obj, check, ASOF
 
 H1, H2 = ("2025-01-01", "2025-06-30"), ("2025-07-01", "2025-12-31")

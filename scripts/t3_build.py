@@ -1,5 +1,5 @@
 """T3 orchestrator: run areas 1-17, then update SCHEMA.md and manifest.json."""
-import os, sys, json, glob, datetime as dt
+import os, sys, json, datetime as dt
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 import t3_insights_a as A, t3_insights_b as B, t3_insights_c as C, t3_insights_d as D
@@ -20,13 +20,12 @@ def run():
     D.area7(m, pr_advice, pred, qa_a)
     D.area8(m)
     rop_review = D.area9(m)
-    E.area10 and E.area10(m)
     dupes = E.area10(m)
-    savings_df, savings = E.area11(m, pr_advice)
+    _savings_df, savings = E.area11(m, pr_advice)
     E.area12(m)
     Fm.area13()
     kpis = G.area14(m, bt, rop_review, dupes, pr_advice, savings)
-    A15 = H.area15(m, kpis)
+    H.area15(m, kpis)
     H.area16(kpis)
     H.area17(m, pr_advice, pred, dupes)
     update_docs()

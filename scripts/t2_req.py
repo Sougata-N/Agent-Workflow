@@ -3,14 +3,14 @@ Run after t2_build.py (stage1.pkl). Repeatable."""
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(__file__))
 from t2_lib import *
-from t2_build import put, OUT, T2, GEN, EXP, R, PLANT, REG as _REG
-from t2_forecast import Z, HORIZONS, THR
+from t2_build import put, OUT, T2, EXP, R, PLANT
+from t2_forecast import Z, HORIZONS
 
 def L(n):
     d = json.load(open(os.path.join(OUT, n + ".json"))); return pd.DataFrame(d["rows"], columns=d["columns"])
 
 def main():
-    S = pd.read_pickle(os.path.join(T2, "stage1.pkl")); A, ser, mo, m, t, REG = S["A"], S["ser"], S["mo"], S["m"], S["t"], S["REG"]
+    S = pd.read_pickle(os.path.join(T2, "stage1.pkl")); A, ser, m, t, REG = S["A"], S["ser"], S["m"], S["t"], S["REG"]
     res = json.load(open(os.path.join(T2, "res.json"))); B = pd.read_pickle(os.path.join(T2, "bt.pkl")); choice = B["choice"]
     import t2_build; t2_build.REG[:] = REG; REG = t2_build.REG
     lt = L("lead_times"); po = L("pipeline_open_pos"); pj = L("projects")
@@ -24,7 +24,7 @@ def main():
     A["d"] = pd.to_datetime(A.ds)
     # projects on due dates, kept separate
     pj["required_date"] = pd.to_datetime(pj.required_date)
-    res_rows = []; tl_rows = []
+    res_rows = []
     sd = t[t.ds >= "2025-01-01"].groupby("series_id").net_consumption.agg(["mean", "std"])
     nz0 = lambda v: 0.0 if v is None or v != v else float(v)
     for _, r in m.iterrows():

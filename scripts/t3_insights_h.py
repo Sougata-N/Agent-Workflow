@@ -1,5 +1,5 @@
 """T3 areas 15-17: now vs baseline, illustrative variable pay, POC + label scoring."""
-import os, sys, json, math
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 
@@ -14,11 +14,11 @@ def area15(m, kpis):
         s = k[(k.kpi_code == code) & (k.fiscal_year == "FY2024-25")]
         return round(float(s.kpi_value.astype(float).min()), 2) if len(s) else None
     rows = []
-    for name, code, mode in [("Gross inventory value", "GROSS_INVENTORY_VALUE_INR", "min"),
-                             ("Stock-out lines", "STOCKOUT_LINES", "min"),
-                             ("SM value", "SLOW_MOVING_VALUE_INR", "min"),
-                             ("NM value", "NON_MOVING_VALUE_INR", "min"),
-                             ("Obsolete value", "OBSOLETE_VALUE_INR", "min")]:
+    for name, code in [("Gross inventory value", "GROSS_INVENTORY_VALUE_INR"),
+                       ("Stock-out lines", "STOCKOUT_LINES"),
+                       ("SM value", "SLOW_MOVING_VALUE_INR"),
+                       ("NM value", "NON_MOVING_VALUE_INR"),
+                       ("Obsolete value", "OBSOLETE_VALUE_INR")]:
         b = baseline_min(code); a = latest(code)
         rows.append([name, code, b, a, round(a - b, 2) if (a is not None and b is not None) else None])
     # % PRs per advice and accuracy from kpis table

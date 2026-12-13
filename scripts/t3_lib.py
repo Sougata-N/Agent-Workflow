@@ -2,7 +2,7 @@
 Insights are computed by script from published data and the forecast; rules beat source flags.
 Labels (scoring/) are used only for scoring areas 3/4/10 and are never published.
 """
-import json, os, math, re, datetime as dt
+import json, os, math, re
 import pandas as pd, numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

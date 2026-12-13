@@ -1,5 +1,5 @@
 """T3 area 4: active items going SM/NM in 3/6/12 months with risk, backtested per horizon to 31 Dec 2025."""
-import os, sys, json, math
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 

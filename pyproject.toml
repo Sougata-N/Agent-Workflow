@@ -1,0 +1,23 @@
+# Configuration for the CI gates only. This project is a set of scripts, not a
+# packaged distribution, so there is no [project] table.
+
+[tool.ruff]
+line-length = 200
+target-version = "py312"
+exclude = [".cache", ".venv", "public"]
+
+[tool.ruff.lint]
+# Correctness over style: the build scripts are written in a deliberately dense,
+# one-statement-per-line style that E501/E70x would flag on almost every line.
+select = ["F", "E9", "B"]
+# F403/F405: the scripts share constants through `from _common import *` /
+# `from t2_lib import *`, so star-import warnings fire on every module.
+# B905: every zip() here is over columns of one DataFrame or one row against its
+# own header, so the lengths are equal by construction; adding strict= to all of
+# them would change runtime behaviour of the published-data readers for no gain.
+ignore = ["F403", "F405", "B905"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+exclude = "^(\\.cache|\\.venv|public)/"

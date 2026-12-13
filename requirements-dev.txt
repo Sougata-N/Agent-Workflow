@@ -1,0 +1,6 @@
+-r requirements.txt
+ruff==0.8.6
+mypy==1.14.1
+pandas-stubs==2.2.3.241126
+# read by tests/test_ci_workflow.py to check the pipeline still runs every gate
+pyyaml==6.0.2

@@ -1,5 +1,5 @@
 """T3 areas 10-12: duplicates within group, savings, opportunity."""
-import os, sys, json, math
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 

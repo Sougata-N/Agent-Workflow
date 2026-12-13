@@ -1,5 +1,5 @@
 """T3 areas 5-9: PR advice, H/M/L criticality score, alerts, MRP eligibility, ROP review."""
-import os, sys, json, math
+import os, sys, math
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 

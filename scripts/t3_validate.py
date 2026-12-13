@@ -1,6 +1,7 @@
 """Validate the T3 build: every public file parses, manifest row counts match, no forbidden content
 under public/, and key totals reconcile. Exits non-zero on failure."""
 import os, sys, json, re, glob
+import pandas as pd
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import OUT, ROOT
 
@@ -59,10 +60,8 @@ for f in glob.glob(os.path.join(ROOT, "public", "**", "*"), recursive=True):
 # 4. reconciliations
 def L(n):
     d = json.load(open(os.path.join(OUT, n + ".json")))
-    import pandas as pd
     return pd.DataFrame(d["rows"], columns=d["columns"]) if "columns" in d else d
 
-import pandas as pd
 m = L("materials")
 live = m[m.in_totals == True]
 inv_total = round(float(live.inventory_value_inr.sum()), 0)

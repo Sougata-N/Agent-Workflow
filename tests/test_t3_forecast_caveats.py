@@ -1,6 +1,5 @@
 """T3: the two T2 QA findings are published, measured from the data, and reflected in the alert feed."""
 import json, os
-import numpy as np
 import pandas as pd
 import pytest
 
@@ -113,7 +112,7 @@ def test_finding_b_out_of_sample_split_recomputes(fb):
 def test_finding_b_reports_where_the_choice_would_change(fb):
     d = fb["by_demand_type"]
     assert set(d) == {"steady", "variable", "declining", "intermittent"}
-    for ty, v in d.items():
+    for v in d.values():
         assert v["same_choice"] == (v["out_of_sample_choice"] == v["published_choice_in_sample"])
         assert len(v["all_scores_out_of_sample"]) == 7
     assert fb["summary"]["same_choice_out_of_sample"] == sum(1 for v in d.values() if v["same_choice"])

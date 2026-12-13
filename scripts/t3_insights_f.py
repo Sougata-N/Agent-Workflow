@@ -1,6 +1,6 @@
 """T3 area 13: budget vs actual for CY2024/CY2025 by month, quarter and FYTD;
 category > group > type; consumption and PR from budgets, PO and GR from plan_vs_actual."""
-import os, sys, json, math
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 
