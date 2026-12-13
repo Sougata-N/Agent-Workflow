@@ -17,7 +17,7 @@ mypy scripts tests                                          # type-check
 ruff check .                                                # lint
 python -m pytest -q tests                                   # test
 python scripts/t3_validate.py                               # validate public/data
-docker compose up --build   # serves public/ on :8080
+docker compose up --build --wait                            # run the whole stack
 ```
 `make ci` runs the five gates in that order. Ruff and mypy are configured in `pyproject.toml`.
 
@@ -38,6 +38,44 @@ build context, and the stages copy explicit paths rather than the whole tree.
 
 To move the base image, resolve the new digest and change `PYTHON_IMAGE`.
 `tests/test_dockerfile.py` pins these properties.
+
+## Running the stack
+One command builds it, validates the data and leaves it serving:
+
+```
+docker compose up --build --wait                  # returns when the data service is healthy
+open http://localhost:8080/data/manifest.json
+docker compose down
+```
+
+`--wait` returns only once the health check has passed, so the prompt coming back *is* the
+proof it is serving. To watch it read its own data back over the network:
+
+```
+docker compose --profile check up --build --abort-on-container-exit
+# smoke-1  | manifest v7, as of 2025-12-31, 50 files served, refreshed ...
+```
+
+Three services, with the ordering enforced by compose rather than by a sleep:
+
+| Service | What it is | Starts when |
+|---|---|---|
+| `validate` | runs `scripts/t3_validate.py` in the build stage; a tree whose figures do not reconcile never gets served | first |
+| `data` | the app — serves `public/` on 8080 | `validate` exits 0 |
+| `smoke` | reads the manifest and every file it lists back over the network; profile `check`, so a plain `up` skips it | `data` is healthy |
+
+Port 8080 already taken? `echo DATA_HTTP_PORT=8081 >> .env` — compose reads it, the
+container still binds 8080.
+
+**No database, cache or queue is in this file, deliberately.** The published artifacts are
+static JSON and the server is stdlib `http.server`, so there is nothing to connect to and
+nothing to seed. The one upstream, Neon `neondb.public` through the Context Flow integration,
+is not a container and this repository holds no credential for it, so compose cannot bring it
+up. The data refresh is not a service either: it needs the git-ignored `.cache/*.csv` and
+writes back into the repository — run it on the host with `make build`.
+
+`tests/test_compose.py` pins the ordering, the health check, the overridable port and the
+absence of host mounts.
 
 ## Configuration
 `cp .env.example .env`, then edit. `.env.example` names every variable the code reads, with a

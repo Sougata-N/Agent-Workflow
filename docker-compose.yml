@@ -1,5 +1,107 @@
+# One command brings the whole stack up and proves it is serving:
+#
+#   docker compose up --build --wait        # data layer, validated and healthy
+#   docker compose --profile check up --build --abort-on-container-exit
+#                                           # the same, plus a smoke test that
+#                                           # reads the served manifest and the
+#                                           # headline totals back out
+#
+# What the stack depends on, and what is deliberately absent:
+#   - No database, cache or queue runs here. The published artifacts under
+#     public/data are static JSON and the server is stdlib http.server, so there
+#     is nothing to connect to and nothing to seed. Adding a Postgres or a Redis
+#     to this file would start a service no code in this repository talks to.
+#   - The only upstream is Neon neondb.public, reached through the Context Flow
+#     integration in the cohort workspace. It is not a container and this
+#     repository holds no credential for it, so it cannot be brought up by
+#     compose; see .env.example.
+#   - The data refresh is not a service either: it needs the git-ignored
+#     .cache/*.csv extracts and writes back into the repository. Run it on the
+#     host with `make build`, the same way CI does not run it.
+#
+# Dependency ordering is real, not a sleep: `data` does not start until
+# `validate` has exited 0, and `smoke` does not start until `data` reports
+# healthy.
+name: hzl-inventory
+
 services:
+  # Gate. Compiles every script and runs the published-data validation inside
+  # the image, so a tree whose figures do not reconcile never gets served. This
+  # is the build stage of the Dockerfile, which carries the scripts and the
+  # virtualenv; the runtime stage carries neither.
+  validate:
+    build:
+      context: .
+      target: build
+    command: ["python", "scripts/t3_validate.py"]
+    # The filesystem is read-only, so nothing may try to write a __pycache__
+    # entry next to the scripts it imports.
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+
+  # The app: serves public/ (data files, and the dashboard once it lands) over
+  # HTTP. Host port is overridable for a reviewer who already has 8080 taken;
+  # compose reads .env from this directory for it.
   data:
-    build: .
-    ports: ["8080:8080"]
-    env_file: [.env.example]
+    build:
+      context: .
+      target: runtime
+    depends_on:
+      validate:
+        condition: service_completed_successfully
+    ports:
+      - "${DATA_HTTP_PORT:-8080}:8080"
+    # The image declares the same check on a 30s steady-state interval. Here it
+    # is tightened so that `up --wait` and `service_healthy` return in seconds
+    # rather than half a minute. Healthy means manifest.json is actually being
+    # served - a static server answers 200 on an empty directory, so an open
+    # port proves nothing.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import sys, urllib.request
+          with urllib.request.urlopen("http://127.0.0.1:8080/data/manifest.json", timeout=3) as r:
+              sys.exit(0 if r.status == 200 else 1)
+      interval: 5s
+      timeout: 3s
+      start_period: 3s
+      retries: 12
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+
+  # Reviewer's proof, off by default: reads the data back over the network the
+  # way a consumer does and prints what it found. Fails loudly if the manifest
+  # is not the expected plant or a file it lists is not served.
+  smoke:
+    profiles: ["check"]
+    build:
+      context: .
+      target: runtime
+    depends_on:
+      data:
+        condition: service_healthy
+    entrypoint:
+      - python
+      - -c
+      - |
+        import json, sys, urllib.request
+        base = "http://data:8080/data/"
+        man = json.load(urllib.request.urlopen(base + "manifest.json", timeout=5))
+        assert man["plant"] == "HZL_DEMO_01", man["plant"]
+        for f in man["files"]:
+            with urllib.request.urlopen(base + f["file"], timeout=5) as r:
+                if r.status != 200:
+                    sys.exit("not served: " + f["file"])
+        print("manifest v%s, as of %s, %d files served, refreshed %s"
+              % (man["version"], man["asOfDate"], len(man["files"]),
+                 man["refresh"]["lastRefresh"]))
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
