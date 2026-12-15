@@ -99,7 +99,7 @@ export function Overview() {
                 trigger: 'axis',
                 valueFormatter: (v: number) => inrFull(v),
               },
-              xAxis: { type: 'category', data: byClass.map((d) => label(d.key)) },
+              xAxis: { type: 'category', data: byClass.map((d) => label(d.key)), axisLabel: { interval: 0 } },
               yAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
               series: [{ type: 'bar', data: byClass.map((d) => d.value), barMaxWidth: 48 }],
             }}
@@ -179,7 +179,7 @@ export function Overview() {
           height={320}
           option={{
             tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrFull(v) },
-            grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
+            grid: { left: 8, right: 56, top: 8, bottom: 8, containLabel: true },
             xAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
             yAxis: { type: 'category', data: byGroup.map((d) => label(d.key)).reverse() },
             series: [{ type: 'bar', data: byGroup.map((d) => d.value).reverse(), barMaxWidth: 20 }],

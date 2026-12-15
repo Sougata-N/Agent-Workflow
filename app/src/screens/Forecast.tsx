@@ -13,7 +13,8 @@ interface BacktestDoc {
   BACKTEST: string
   experiment: Record<string, unknown>
   overall: Record<string, { mae: number; wape: number; bias: number; n: number }>
-  wape_horizon: Record<string, number>
+  wape_horizon: Record<string, number | { model?: number }>
+  final_overall?: { wape: number }
   by_type: Record<string, Record<string, { wape: number; mae: number; bias: number; monthly_wape?: number }>>
   by_xyz: Record<string, unknown>
   by_shutdown_day: Record<string, unknown>
@@ -183,7 +184,7 @@ export function Forecast() {
         <SectionTitle title="Forecast error by horizon" />
         <div className="grid gap-4 sm:grid-cols-3">
           {Object.entries(wapeH).map(([k, v]) => (
-            <Tile key={k} label={`First ${k} days`} value={pct(Number(v) * 100, 1)} />
+            <Tile key={k} label={`First ${k} days`} value={pct(Number(typeof v === 'object' ? v.model : v) * 100, 1)} />
           ))}
         </div>
       </Card>

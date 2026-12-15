@@ -12,13 +12,13 @@ KPI_DEFS = [
     (4, "Obsolescence conversion", "OBSOLETE_VALUE_INR", "-5% vs past FY*", "down", "INR"),
     (5, "Demand forecast accuracy (1-WAPE)", None, "100%", "up", "%"),
     (6, "Inventory forecast accuracy (1-WAPE)", None, ">90%*", "up", "%"),
-    (7, "SM/NM recall + precision", None, "100%*", "up", "%"),
+    (7, "SM/NM prediction (recall + precision)", None, "100%*", "up", "%"),
     (8, "Vital+insurance stock >= SS", None, ">95%*", "up", "%"),
-    (9, "ROP reviewed", None, "100%*", "up", "%"),
+    (9, "ROP within 10% of suggested", None, "100%*", "up", "%"),
     (10, "Duplicates found (H/Y)", None, "100%", "up", "%"),
     (11, "PR date coverage", None, "100%*", "up", "%"),
-    (12, "PR count reduction", "PR_COUNT", "-10% vs same FY half, latest complete half", "down", "count"),
-    (13, "Net operating months (NOM = DOH*) cut vs prior-FY avg monthly", "DAYS_ON_HAND", ">=1 day", "up", "days"),
+    (12, "PR count reduction (PRs raised in the half-year)", "PR_COUNT", "-10% vs same half of prior FY", "down", "count"),
+    (13, "Days on hand (NOM) cut vs prior-FY monthly average", "DAYS_ON_HAND", ">=1 day", "up", "days"),
 ]
 
 
@@ -36,7 +36,7 @@ def area14(m, bt, pr_review, dupes, pr_advice, savings):
     inv_acc = _inv_acc()
     smnm = _smnm_recall_prec(m)
     vital_ss = _vital_insurance_ss(m)
-    rop_rev = round(float((pr_review.review_flag == False).mean()) * 100, 1) if len(pr_review) else None
+    rop_rev = round(float((pr_review.rop_deviation_pct.abs() <= 10).mean()) * 100, 1) if len(pr_review) else None
     dup_found = _dup_score(dupes)
     pr_cov = _pr_coverage(pr_advice, m)
     rows = []
@@ -56,7 +56,7 @@ def area14(m, bt, pr_review, dupes, pr_advice, savings):
         elif num == 6:
             actual = inv_acc; period = "Oct-Dec 2025 backtest"
         elif num == 7:
-            actual = smnm; period = "2025-12-31 vs labels (scoring)"
+            actual = smnm; period = "2025 backtest, 3/6/12-month horizons"
         elif num == 8:
             actual = vital_ss
         elif num == 9:
@@ -66,9 +66,8 @@ def area14(m, bt, pr_review, dupes, pr_advice, savings):
         elif num == 11:
             actual = pr_cov
         elif num == 12:
-            baseline = _pr_half_baseline(k)
-            actual = latest.get(code)
-            period = "latest complete FY half"
+            baseline, actual = _pr_half(k)
+            period = "Apr-Sep 2025 vs Apr-Sep 2024"
         elif num == 13:
             baseline = _nom_baseline(k)
             actual = latest.get(code)
@@ -136,15 +135,10 @@ def _inv_acc():
 
 
 def _smnm_recall_prec(m):
-    lab = labels()
-    truth = set(lab[lab.test_case.isin(["SLOW_MOVING", "NON_MOVING"])].material_id)
-    pred = set(m[m.rule_class.isin(["SM", "NM"])].material_id)
-    tp = len(truth & pred)
-    rec = tp / len(truth) if truth else None
-    prec = tp / len(pred) if pred else None
-    if rec is None or prec is None:
-        return None
-    return round((rec + prec) / 2 * 100, 1)
+    """Prediction quality: mean of recall and precision, averaged over the 3/6/12-month backtest horizons."""
+    bt = Lobj("insight_predicted_sm_nm").get("backtest", [])
+    vals = [(r["recall"] + r["precision"]) / 2 for r in bt if r.get("recall") is not None and r.get("precision") is not None]
+    return round(sum(vals) / len(vals) * 100, 1) if vals else None
 
 
 def _vital_insurance_ss(m):
@@ -169,10 +163,14 @@ def _pr_coverage(pr_advice, m):
     return round(len(set(active.material_id) & covered) / len(active) * 100, 1) if len(active) else None
 
 
-def _pr_half_baseline(k):
-    # Latest complete FY half vs the same half of the prior FY is computed in the history
-    # series, so the headline baseline stays N/A and is shown in history*.
-    return None
+def _pr_half(k):
+    """PRs raised in the latest complete FY half (Apr-Sep 2025) and in the same half of the prior FY (Apr-Sep 2024)."""
+    s = k[k.kpi_code == "PR_COUNT"].copy()
+    s["d"] = pd.to_datetime(s.snapshot_date)
+    s["v"] = s.kpi_value.astype(float)
+    def half(y):
+        return float(s[(s.d >= "%d-04-01" % y) & (s.d <= "%d-09-30" % y)].v.sum())
+    return half(2024), half(2025)
 
 
 def _nom_baseline(k):

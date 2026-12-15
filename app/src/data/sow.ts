@@ -107,7 +107,7 @@ export const SOW: SowSection[] = [
       { requirement: 'Overstock inventory, including high holdings', screens: ['stock-status'], status: 'needs-hzl' },
       { requirement: 'Understock inventory', screens: ['stock-status'], status: 'needs-hzl' },
       { requirement: 'Potential non-moving and slow-moving prediction', screens: ['idle', 'poc'], status: 'demo' },
-      { requirement: 'PR creation date and quantity suggestion', screens: ['pr'], status: 'needs-hzl' },
+      { requirement: 'PR creation date and quantity suggestion', screens: ['pr', 'poc'], status: 'demo' },
       { requirement: 'MRP eligibility from the consumption trend', screens: ['planning'], status: 'needs-hzl' },
       { requirement: 'Potential duplicate material codes', screens: ['planning', 'poc'], status: 'demo' },
       {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fiscalHalf, fiscalYear, inrShort, pct, qty, toCsv } from './format'
+import { fiscalHalf, fiscalYear, friendly, inrShort, pct, qty, toCsv } from './format'
 
 describe('inrShort', () => {
   it('uses crore above a crore', () => {
@@ -44,5 +44,20 @@ describe('fiscal calendar', () => {
 describe('toCsv', () => {
   it('quotes a field containing a comma', () => {
     expect(toCsv(['a', 'b'], [['x,y', 1]])).toBe('a,b\n"x,y",1')
+  })
+})
+
+describe('friendly', () => {
+  it('turns system codes into readable labels and leaves ids and PR types alone', () => {
+    expect(friendly('CRITICAL_SHORTAGE')).toBe('Critical shortage')
+    expect(friendly('DOH_OVER_180')).toBe('Days on hand over 180')
+    expect(friendly('NO_MOVEMENT')).toBe('No movement')
+    expect(friendly('GROSS_INVENTORY_VALUE_INR')).toBe('Gross inventory value')
+    expect(friendly('OBSOLETE')).toBe('Obsolete')
+    expect(friendly('BEARING_COMPONENTS')).toBe('Bearing components')
+    expect(friendly('HZL_DEMO_01_CONS')).toBe('HZL_DEMO_01_CONS')
+    expect(friendly('HZL1000155')).toBe('HZL1000155')
+    expect(friendly('ZMNT')).toBe('ZMNT')
+    expect(friendly('EA')).toBe('EA')
   })
 })

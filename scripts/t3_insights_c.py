@@ -11,6 +11,7 @@ def area5(m, f):
     rq = L("requirement_forecast")
     lt = rq[rq.horizon_end == "2026-12-31"].set_index("material_id")[["lead_time_mean_days", "lead_time_std_days", "pr_date", "first_shortage_date", "pr_timing_note"]]
     cand = m[(m.rule_class == "ACTIVE") & (m.status_rule != "OVERSTOCK") & m.in_totals]
+    hist = _hist_pr_types()
     rows = []
     for r in cand.itertuples():
         mid = r.material_id
@@ -53,7 +54,7 @@ def area5(m, f):
                      round(stock, 2), round(rop, 2), round(float(r.max_stock_qty or 0), 2), round(moq, 2), mult,
                      round(rec_qty, 2), hit_date.strftime("%Y-%m-%d") if hit_date is not None else None,
                      pr_date, action, overdue, round(ltm, 1),
-                     "Y" if r.shutdown_material_flag_plant else "N", _pr_type(r),
+                     "Y" if _is_shutdown(r) else "N", _pr_type(r, hist),
                      round(rec_qty * float(r.unit_cost_inr or 0), 2)])
     df = pd.DataFrame(rows, columns=["material_id", "material_description", "material_type", "material_group", "uom",
             "criticality", "available_qty", "reorder_point_qty", "max_stock_qty", "min_order_qty", "order_multiple",
@@ -62,16 +63,39 @@ def area5(m, f):
     write_table("insight_pr_advice", df,
                 "Area 5: PR advice for active, non-overstock items - date stock plus pipeline reaches ROP, quantity to max (MOQ and multiple applied), 'Raise now' with days overdue at or below ROP, shutdown flag and PR type.",
                 "one row per advised material", "materials.json, forecast.json, pipeline_open_pos.json, requirement_forecast.json (Neon via Context Flow)",
-                "Projected position = stock + open PO due by date - cumulative adjusted forecast. PR date = ROP hit date - (lead time mean + 1 sd). PR type proposed from material type/shutdown*.",
+                "Projected position = stock + open PO due by date - cumulative adjusted forecast. PR date = ROP hit date - (lead time mean + 1 sd). PR type: ZSDN for shutdown materials, otherwise the material's usual PR type from the PR history (ZMNT, ZSTD or ZSPR).",
                 {"counts": df.action.value_counts().to_dict()})
     check("area5 rows", True, "%d rows" % len(df))
     return df
 
 
-def _pr_type(r):
-    if r.shutdown_material_flag_plant:
-        return "SHUTDOWN*"
-    return "STOCK_REPLENISH*" if r.material_type == "ZSPR" else "NON_STOCK*"
+def _is_shutdown(r):
+    """The source flag is the text Y/N (or empty); only Y is a shutdown material."""
+    return str(r.shutdown_material_flag_plant).strip().upper() == "Y"
+
+
+def _hist_pr_types():
+    """Most frequent real PR type per material from the PR history (ZSDN counts only for shutdown materials)."""
+    prs = L("prs")
+    out = {}
+    for mid, g in prs.groupby("material_id"):
+        for t, _ in g.pr_type.value_counts().items():
+            out[mid] = {"all": t, "non_shutdown": None}
+            break
+        ns = g[g.pr_type != "ZSDN"].pr_type.value_counts()
+        if len(ns):
+            out[mid]["non_shutdown"] = ns.index[0]
+    return out
+
+
+def _pr_type(r, hist=None):
+    """Proposed PR type: ZSDN for shutdown materials, else the material's usual PR type (ZMNT/ZSTD/ZSPR)."""
+    if _is_shutdown(r):
+        return "ZSDN"
+    h = (hist or {}).get(r.material_id)
+    if h and h["non_shutdown"]:
+        return h["non_shutdown"]
+    return "ZSPR"
 
 
 def area6(m):
@@ -89,12 +113,12 @@ def area6(m):
         ltm = float(lt.get(r.material_id, r.planned_delivery_days or 30) or 30)
         doh = r.doh_calc if r.doh_calc == r.doh_calc else None
         cover = 0.8 if (doh is not None and doh < ltm) else 0.2
-        sd = 0.5 if r.shutdown_material_flag_plant else 0.0
+        sd = 0.5 if _is_shutdown(r) else 0.0
         score = round(0.4 * mcrit + 0.25 * so + 0.2 * cover + 0.15 * sd, 3)
         level = "High" if score >= 0.6 else "Medium" if score >= 0.4 else "Low"
         rows.append([r.material_id, r.material_description, r.material_type, r.criticality, mcrit, so, cover, sd,
                      score, level, round(ltm, 1), None if doh is None else round(doh, 0),
-                     "Y" if r.shutdown_material_flag_plant else "N"])
+                     "Y" if _is_shutdown(r) else "N"])
     df = pd.DataFrame(rows, columns=["material_id", "material_description", "material_type", "material_criticality",
             "material_crit_weight", "stockout_risk", "cover_vs_lead", "shutdown_weight", "criticality_score",
             "criticality_level", "lead_time_mean_days", "days_on_hand", "shutdown_material"])

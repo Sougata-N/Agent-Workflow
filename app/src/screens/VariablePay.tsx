@@ -49,7 +49,7 @@ export function VariablePay() {
     <div className="space-y-6">
       <SectionTitle
         title="Incentive example"
-        sub={`A worked example of the SOW slabs for ${p.quarter}. Paid only when both net operating months and slow-moving inventory fall. Net of the listed initiatives.`}
+        sub={`A worked example of the SOW slabs for ${p.quarter}. Paid only when both net operating months and slow-moving inventory fall. HZL-led initiatives are excluded.`}
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -84,7 +84,7 @@ export function VariablePay() {
               ['NOM component', inrShort(p.nom_component_inr), inrFull(p.nom_component_inr)],
               ['SMI component', inrShort(p.smi_component_inr), inrFull(p.smi_component_inr)],
               ['Gross variable pay', inrShort(p.gross_variable_pay_inr), inrFull(p.gross_variable_pay_inr)],
-              ['Net of listed initiatives', inrShort(p.net_initiative_value_inr), inrFull(p.net_initiative_value_inr)],
+              [p.net_initiative_value_inr <= 0 ? 'Added to inventory by HZL initiatives (excluded)' : 'Removed from inventory by HZL initiatives (excluded)', inrShort(Math.abs(p.net_initiative_value_inr)), inrFull(Math.abs(p.net_initiative_value_inr))],
             ].map(([k, v, t]) => (
               <div key={k} className="flex items-baseline justify-between py-2">
                 <dt className="text-muted">{k}</dt>

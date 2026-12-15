@@ -8,6 +8,7 @@ import { downloadCsv, inrFull, inrShort, num, qty } from '../data/format'
 import { loadWorkflow, NEXT_STATES, saveWorkflow, stateOf, transition, type PrRecord, type PrState } from '../data/workflow'
 import type { Row } from '../data/types'
 import { label } from '../data/labels'
+import { useForecastReview } from '../data/useForecastReview'
 
 const STATES: PrState[] = ['Suggested', 'Under review', 'Approved', 'Rejected']
 
@@ -20,6 +21,7 @@ export function PrAdvice() {
   const [comment, setComment] = useState('')
   const [open, setOpen] = useState<string | null>(null)
   const [stateFilter, setStateFilter] = useState<string>('ALL')
+  const review = useForecastReview()
 
   const advice = useMemo(() => (t.rows ? applyFilters(t.rows, filters) : []), [t.rows, filters])
 
@@ -41,10 +43,11 @@ export function PrAdvice() {
             workflow_state: stateOf(wf, id),
             pipeline_open_qty: pipelineQty,
             pipeline_covered: belowRop && pipelineQty > 0,
+            forecast_review: review.ids.has(String(r.material_id)) ? 'Review: 2026 maintenance plan incomplete' : '',
           }
         })
         .filter((r) => stateFilter === 'ALL' || r.workflow_state === stateFilter),
-    [advice, wf, pipelineByMat, stateFilter],
+    [advice, wf, pipelineByMat, stateFilter, review.ids],
   )
 
   if (t.error) return <ErrorNote message={t.error} />
@@ -81,7 +84,8 @@ export function PrAdvice() {
     { key: 'lead_time_mean_days', label: 'Lead time (d)', align: 'right', format: (v) => num(Number(v ?? 0), 1) },
     { key: 'shutdown_material', label: 'Shutdown material' },
     { key: 'pr_type', label: 'PR type' },
-    { key: 'pipeline_covered', label: 'Pipeline covers below-ROP', format: (v) => (v ? 'Yes - covered' : 'No'), tone: (v) => (v ? 'good' : undefined) },
+    { key: 'pipeline_covered', label: 'Open PO already in pipeline', format: (v) => (v ? 'Yes - counted in this advice' : 'No') },
+    { key: 'forecast_review', label: 'Forecast review', tone: (v) => (v ? 'warn' : undefined) },
     { key: 'workflow_state', label: 'Workflow', tone: (v) => (v === 'Approved' ? 'good' : v === 'Rejected' ? 'bad' : v === 'Under review' ? 'warn' : undefined) },
   ]
 
@@ -96,6 +100,12 @@ export function PrAdvice() {
         right={<Badge tone="neutral">Approval flow is a preview</Badge>}
       />
       <Details>Active, non-overstock spares. The PR date is when stock plus open orders is projected to reach the reorder point. Quantity tops up to max, respecting minimum order quantity and order multiple.</Details>
+
+      {review.count > 0 && (
+        <Note>
+          Review: {review.count} materials have an incomplete 2026 planned-maintenance plan, so their 2026 demand is likely understated ({num(review.forecast2026, 0)} forecast against {num(review.actual2025, 0)} used in 2025). They are marked in the table; treat their requirement and PR quantities as a minimum.
+        </Note>
+      )}
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Order now" value={String(rows.filter((r) => r.action === 'Raise now').length)} sub="At or below the reorder point" tone="bad" />

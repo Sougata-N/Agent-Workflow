@@ -6,15 +6,27 @@ import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } f
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, num, qty } from '../data/format'
 import { label } from '../data/labels'
+import { useForecastReview } from '../data/useForecastReview'
+import type { Row } from '../data/types'
+
+const HORIZON_NAMES = ['3 months', '6 months', '1 year']
 
 export function Requirements() {
   const { filters } = useApp()
   const t = useTable('requirement_forecast.json')
-  const [horizon, setHorizon] = useState('ALL')
+  const [picked, setPicked] = useState('')
+  const review = useForecastReview()
 
   const all = useMemo(() => (t.rows ? applyFilters(t.rows, filters) : []), [t.rows, filters])
-  const horizons = useMemo(() => [...new Set(all.map((r) => String(r.horizon_label)))].sort(), [all])
-  const rows = useMemo(() => (horizon === 'ALL' ? all : all.filter((r) => String(r.horizon_label) === horizon)), [all, horizon])
+  const horizons = useMemo(() => [...new Set(all.map((r) => String(r.horizon_end)))].sort(), [all])
+  const horizon = horizons.includes(picked) ? picked : (horizons[0] ?? '')
+  const rows = useMemo(
+    () =>
+      all
+        .filter((r) => String(r.horizon_end) === horizon)
+        .map((r): Row => ({ ...r, forecast_review: review.ids.has(String(r.material_id)) ? 'Review: 2026 maintenance plan incomplete' : '' })),
+    [all, horizon, review.ids],
+  )
 
   if (t.error) return <ErrorNote message={t.error} />
   if (t.loading || !t.rows) return <Skeleton rows={5} />
@@ -42,6 +54,7 @@ export function Requirements() {
     { key: 'lead_time_std_days', label: 'Lead time spread (d)', align: 'right', format: (v) => num(Number(v ?? 0), 1) },
     { key: 'first_shortage_date', label: 'First shortage' },
     { key: 'pr_date', label: 'PR date' },
+    { key: 'forecast_review', label: 'Forecast review', tone: (v) => (v ? 'warn' : undefined) },
     { key: 'reason', label: 'Why' },
   ]
 
@@ -55,17 +68,22 @@ export function Requirements() {
         title="Requirements, 3 / 6 / 12 months"
         sub="How much must be bought to cover the next 3, 6 and 12 months?"
         right={
-          <select className="ctl" aria-label="Horizon" value={horizon} onChange={(e) => setHorizon(e.target.value)}>
-            <option value="ALL">All horizons</option>
-            {horizons.map((h) => (
+          <select className="ctl" aria-label="Horizon" value={horizon} onChange={(e) => setPicked(e.target.value)}>
+            {horizons.map((h, i) => (
               <option key={h} value={h}>
-                {h}
+                {HORIZON_NAMES[i] ?? h}
               </option>
             ))}
           </select>
         }
       />
       <Details>{meta?.formula ?? 'Gross = forecast + project requirements (planned maintenance counted once). Net = gross + safety stock - stock - open PO due, floored at zero.'}</Details>
+
+      {review.count > 0 && (
+        <Note>
+          Review: {review.count} materials have an incomplete 2026 planned-maintenance plan, so their 2026 demand is likely understated ({num(review.forecast2026, 0)} forecast against {num(review.actual2025, 0)} used in 2025). They are marked in the table; treat their requirement and PR quantities as a minimum.
+        </Note>
+      )}
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Lines" value={String(rows.length)} sub={`${withNeed.length} with a net requirement`} />
@@ -78,7 +96,7 @@ export function Requirements() {
         <div className="p-4 pb-0">
           <SectionTitle
             title="Requirement by material and horizon"
-            sub="Horizons: 31 Mar 2026, 30 Jun 2026 and 31 Dec 2026. Quantities stay per unit of measure; values are in INR."
+            sub="Horizons: 3 months (to 31 Mar 2026), 6 months (to 30 Jun 2026) and 1 year (to 31 Dec 2026). Quantities stay per unit of measure; values are in INR."
             right={<Badge tone="info">Prediction</Badge>}
           />
         </div>

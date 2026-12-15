@@ -129,6 +129,9 @@ export function Budget() {
                 <span className="num text-muted" title={inrFull(v.consumption_variance_inr)}>
                   {inrShort(v.consumption_variance_inr)}
                 </span>
+                <span className="text-xs text-faint">
+                  Consumption was {v.consumption_variance_inr >= 0 ? 'under' : 'over'} budget by {inrShort(Math.abs(v.consumption_variance_inr))}
+                </span>
               </li>
             ))}
           </ul>
