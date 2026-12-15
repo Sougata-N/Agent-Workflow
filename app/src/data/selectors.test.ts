@@ -21,7 +21,7 @@ import type { Row, Tabular } from './types'
 const rows: Row[] = [
   { material_id: 'A', warehouse: 'W1', material_group: 'G1', material_type: 'ZSPR', criticality: 'VITAL', rule_class: 'ACTIVE', inventory_value_inr: 100, doh_calc: 10, in_totals: true },
   { material_id: 'B', warehouse: 'W2', material_group: 'G1', material_type: 'ZSPN', criticality: 'DESIRABLE', rule_class: 'NM', inventory_value_inr: 300, doh_calc: 200, in_totals: true },
-  { material_id: 'C', warehouse: 'W1', material_group: 'G2', material_type: 'ZSPR', criticality: 'VITAL', rule_class: 'OBS', inventory_value_inr: 0, doh_calc: 400, in_totals: false },
+  { material_id: 'C', warehouse: 'W1', material_group: 'G2', material_type: 'ZSPR', criticality: 'VITAL', rule_class: 'OBSOLETE', inventory_value_inr: 0, doh_calc: 400, in_totals: false },
 ]
 
 describe('applyFilters', () => {
@@ -71,6 +71,10 @@ describe('aggregations', () => {
   it('counts with and without a predicate', () => {
     expect(count(rows)).toBe(3)
     expect(count(rows, (r) => r.rule_class === 'NM')).toBe(1)
+  })
+  it('counts the published OBSOLETE class key', () => {
+    expect(count(rows, (r) => r.rule_class === 'OBSOLETE')).toBe(1)
+    expect(count(rows, (r) => r.rule_class === 'OBS')).toBe(0)
   })
   it('groups and sums, sorted descending', () => {
     expect(groupSum(rows, 'material_group', 'inventory_value_inr')).toEqual([

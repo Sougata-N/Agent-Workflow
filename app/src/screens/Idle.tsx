@@ -19,6 +19,10 @@ interface PredDoc {
   backtest: { horizon: string; horizon_end: string; tp: number; fp: number; fn: number; precision: number; recall: number }[]
 }
 
+// The class keys exactly as published in materials.json (rule_class) and insight_sm_nm_obsolete.json.
+const OBSOLETE = 'OBSOLETE'
+const IDLE_CLASSES = ['SM', 'NM', OBSOLETE]
+
 export function Idle() {
   const { filters } = useApp()
   const mats = useTable('materials.json')
@@ -46,7 +50,7 @@ export function Idle() {
 
   const get = (k: string) => byClass.get(k) ?? { materials: 0, value: 0 }
   const totalValue = sum(rows, 'inventory_value_inr')
-  const idleValue = get('SM').value + get('NM').value + get('OBS').value
+  const idleValue = get('SM').value + get('NM').value + get(OBSOLETE).value
 
   const conv = smnm.data?.obsolescence_conversion_by_fy ?? []
 
@@ -84,15 +88,16 @@ export function Idle() {
     <div className="space-y-6">
       <SectionTitle
         title="Slow moving, non moving and obsolete"
-        sub="Idle bands from the last 261 issue: Active 0-90, SM 91-180, NM 181-365, Obsolete over 365 days. Rules win over source flags; mismatches are shown."
+        sub="Idle bands from the last 261 issue: Active 0-90, SM 91-180, NM 181-365, Obsolete over 365 days*. Rules win over source flags; mismatches are shown."
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Slow moving (91-180 d)" value={inrShort(get('SM').value)} title={inrFull(get('SM').value)} sub={`${get('SM').materials} materials`} tone="warn" />
         <Tile label="Non moving (181-365 d)" value={inrShort(get('NM').value)} title={inrFull(get('NM').value)} sub={`${get('NM').materials} materials`} tone="warn" />
-        <Tile label="Obsolete (over 365 d)" value={inrShort(get('OBS').value)} title={inrFull(get('OBS').value)} sub={`${get('OBS').materials} materials`} tone="bad" />
+        <Tile label="Obsolete (over 365 d)*" value={inrShort(get(OBSOLETE).value)} title={inrFull(get(OBSOLETE).value)} sub={`${get(OBSOLETE).materials} materials`} tone="bad" />
         <Tile label="Idle share of inventory" value={pct(totalValue ? (idleValue / totalValue) * 100 : 0)} sub={`${inrShort(idleValue)} of ${inrShort(totalValue)}`} />
       </div>
+      <Note>* Assumed threshold (over 365 days since the last 261 issue), HZL to confirm. Simulated data, not connected to a live source.</Note>
 
       <Card>
         <SectionTitle
@@ -120,7 +125,7 @@ export function Idle() {
         <div className="p-4 pb-0">
           <SectionTitle title="Idle material detail" />
         </div>
-        <DataTable cols={detailCols} rows={rows.filter((r) => ['SM', 'NM', 'OBS'].includes(String(r.rule_class))) as Row[]} csvName="sm_nm_obsolete" />
+        <DataTable cols={detailCols} rows={rows.filter((r) => IDLE_CLASSES.includes(String(r.rule_class))) as Row[]} csvName="sm_nm_obsolete" />
       </Card>
 
       <Card className="p-0">
