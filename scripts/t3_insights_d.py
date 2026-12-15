@@ -21,7 +21,7 @@ def area7(m, pr_advice, pred_sm_nm, qa_finding_a=None):
                 "available %.1f < safety stock %.1f" % (r.available_qty, r.safety_stock_qty))
         if r.rule_class in ("SM", "NM", "OBSOLETE"):
             add(r.material_id, r.rule_class, "Medium" if r.rule_class != "OBSOLETE" else "High", "Category manager",
-                "Review for redeployment/disposal", "Rule", "idle %s days" % r.idle_days)
+                "Review for redeployment/disposal", "Rule", "idle %d days" % int(r.idle_days))
     for r in pred_sm_nm.itertuples():
         add(r.material_id, "PREDICTED_%s" % r.predicted_class, "Medium", "Category manager", "Pre-empt lapse: plan drawdown", "Prediction",
             "%s risk %s by %s" % (r.risk_level, r.risk_score, r.horizon_end))
@@ -111,8 +111,8 @@ def area9(m):
         ss_dev = (ss_sug - cur_ss) / cur_ss if cur_ss else None
         flag = (rop_dev is not None and abs(rop_dev) > 0.10) or (ss_dev is not None and abs(ss_dev) > 0.10)
         rows.append([mid, r.material_description, r.material_type, r.uom, round(adr, 3), round(ltm, 1),
-                     cur_rop, rop_sug, round(rop_dev, 3) if rop_dev is not None else None,
-                     cur_ss, round(ss_sug, 2), round(ss_dev, 3) if ss_dev is not None else None,
+                     cur_rop, rop_sug, round(rop_dev * 100, 1) if rop_dev is not None else None,
+                     cur_ss, round(ss_sug, 2), round(ss_dev * 100, 1) if ss_dev is not None else None,
                      bool(flag), int((rh.material_id == mid).sum())])
     df = pd.DataFrame(rows, columns=["material_id", "material_description", "material_type", "uom",
             "avg_daily_demand", "lead_time_mean_days", "current_rop", "suggested_rop", "rop_deviation_pct",

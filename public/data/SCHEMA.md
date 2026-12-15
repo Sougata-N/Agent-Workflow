@@ -56,7 +56,7 @@ Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. 
 | insight_alerts.json | 77 | Area 7: alert feed |
 | insight_mrp_eligibility.json | 97 | Area 8: MRP Eligible when used in at least 9 of the last 12 months and active, else Manual; with months used and a H2-vs-H1 2025 demand trend. |
 | insight_rop_review.json | 92 | Area 9: suggested ROP and safety stock vs current, flagged when they deviate by more than 10%, with the count of historical ROP changes. |
-| insight_duplicates.json | 21 | Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review. |
+| insight_duplicates.json | 8 | Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review. |
 | insight_savings.json | 59 | Area 11: savings from advised vs a naive order-to-max baseline |
 | insight_opportunity.json | 27 | Area 12: inventory-reduction opportunity = excess plus SM/NM/obsolete value, each material counted once, with INR, % of inventory vs a 10% target and phased working-capital release. |
 | insight_budget_vs_actual.json | 811 | Area 13: budget vs actual for CY2024 and CY2025 by month, quarter and calendar-YTD, across category > group > type |
@@ -376,7 +376,7 @@ Computed by script from the published data and the forecast; rules beat source f
 - Grain: one row per advised material
 - Rows: 57
 - Source tables: materials.json, forecast.json, pipeline_open_pos.json, requirement_forecast.json (Neon via Context Flow)
-- Caveats: Projected position = stock + open PO due by date - cumulative adjusted forecast. PR date = ROP hit date - (lead time mean + 1 sd). PR type proposed from material type/shutdown*.
+- Caveats: Projected position = stock + open PO due by date - cumulative adjusted forecast. PR date = ROP hit date - (lead time mean + 1 sd). PR type: ZSDN for shutdown materials, otherwise the material's usual PR type from the PR history (ZMNT, ZSTD or ZSPR).
 - Fields: `material_id` (string), `material_description` (string), `material_type` (string), `material_group` (string), `uom` (string), `criticality` (string), `available_qty` (number), `reorder_point_qty` (number), `max_stock_qty` (number), `min_order_qty` (number), `order_multiple` (number), `recommended_qty` (number), `rop_hit_date` (string), `pr_date` (string), `action` (string), `days_overdue` (number), `lead_time_mean_days` (number), `shutdown_material` (string), `pr_type` (string), `recommended_value_inr` (number)
 
 ### insight_criticality_score.json
@@ -414,9 +414,9 @@ Computed by script from the published data and the forecast; rules beat source f
 ### insight_duplicates.json
 - Purpose: Area 10. Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review.
 - Grain: one row per candidate duplicate pair
-- Rows: 21
+- Rows: 8
 - Source tables: materials.json (Neon via Context Flow)
-- Caveats: Score = 1 - Levenshtein distance / length on tokens lowercased and sorted. Threshold 0.80*. Pairs are candidates for human review, not confirmed duplicates.
+- Caveats: Score = 1 - Levenshtein distance / length on tokens lowercased and sorted. Threshold 0.80*. Pairs whose size or rating numbers differ are not candidates. Pairs are candidates for human review, not confirmed duplicates.
 - Fields: `material_group` (string), `material_id_a` (string), `material_id_b` (string), `description_a` (string), `description_b` (string), `similarity_score` (number), `status` (string), `a_has_stock` (string), `b_has_stock` (string)
 
 ### insight_savings.json

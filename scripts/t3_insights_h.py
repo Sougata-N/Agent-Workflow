@@ -13,13 +13,16 @@ def area15(m, kpis):
     def baseline_min(code):
         s = k[(k.kpi_code == code) & (k.fiscal_year == "FY2024-25")]
         return round(float(s.kpi_value.astype(float).min()), 2) if len(s) else None
+    def baseline_mean(code):   # same basis as KPI 4: past-FY average
+        s = k[(k.kpi_code == code) & (k.fiscal_year == "FY2024-25")]
+        return round(float(s.kpi_value.astype(float).mean()), 2) if len(s) else None
     rows = []
     for name, code in [("Gross inventory value", "GROSS_INVENTORY_VALUE_INR"),
                        ("Stock-out lines", "STOCKOUT_LINES"),
                        ("SM value", "SLOW_MOVING_VALUE_INR"),
                        ("NM value", "NON_MOVING_VALUE_INR"),
                        ("Obsolete value", "OBSOLETE_VALUE_INR")]:
-        b = baseline_min(code); a = latest(code)
+        b = baseline_mean(code) if code == "OBSOLETE_VALUE_INR" else baseline_min(code); a = latest(code)
         rows.append([name, code, b, a, round(a - b, 2) if (a is not None and b is not None) else None])
     # % PRs per advice and accuracy from kpis table
     acc = kpis[kpis.kpi_no == 5].actual.iloc[0] if (kpis.kpi_no == 5).any() else None
@@ -125,9 +128,7 @@ def area17(m, pr_advice, pred_sm_nm, dupes):
     # item 4 predicted SM/NM backtest to 2025
     pb = Lobj("insight_predicted_sm_nm").get("backtest", [])
     poc_items.append({"item": "4 Predicted SM/NM", "metric": "backtest recall/precision to 31 Dec 2025", "backtest": pb})
-    poc_items.append({"item": "5 PR advice", "metric": "coverage of active non-overstock items",
-                      "covered": int(len(pr_advice)),
-                      "note": "POC against actual PRs raised Oct-Dec 2025 needs HZL buyer actions (not available)."})
+    poc_items.append(_pr_advice_poc(m, pr_advice))
     poc_items.append({"item": "8 MRP eligibility", "metric": "rule-based (>=9/12 months, active)",
                       "note": "Deterministic rule; POC confirmation needs HZL MRP-type master (not available)."})
     poc_items.append({"item": "10 Duplicates", "metric": "candidates found vs label duplicates", "pairs": int(len(dupes))})
@@ -142,6 +143,29 @@ def area17(m, pr_advice, pred_sm_nm, dupes):
               "Labels are used only to score and are never published. Where Oct-Dec 2025 actuals are not available, the HZL inputs needed are listed.")
     check("area17 scored", True)
     return scores
+
+
+def _pr_advice_poc(m, pr_advice):
+    """Item 5: the PR advice rule (raise when stock plus open POs is at or below the reorder point, order up to max)
+    checked against the PRs actually raised Oct-Dec 2025."""
+    prs = L("prs")
+    q = prs[(prs.request_date >= "2025-10-01") & (prs.request_date <= "2025-12-31")].copy()
+    mx = m.set_index("material_id").max_stock_qty.astype(float)
+    pos = q.stock_plus_on_order_qty.astype(float)
+    rop = q.reorder_point_at_request.astype(float)
+    when_ok = pos <= rop
+    advised = (q.material_id.map(mx) - pd.concat([pos, rop], axis=1).min(axis=1)).clip(lower=0)
+    ratio = q.requested_qty.astype(float) / advised.replace(0, np.nan)
+    qty_ok = (ratio > 0.75) & (ratio < 1.25)
+    n = int(len(q))
+    date_pct = round(float(when_ok.mean()) * 100, 1) if n else None
+    qty_pct = round(float(qty_ok.mean()) * 100, 1) if n else None
+    acc = min(date_pct, qty_pct) if n else None
+    return {"item": "5 PR advice", "metric": "PRs actually raised Oct-Dec 2025 vs the advice rule (timing and quantity)",
+            "predicted_vs_actual_pct": acc, "target_pct": 90, "meets_90": bool(acc is not None and acc >= 90),
+            "prs_checked": n, "timing_agreement_pct": date_pct, "quantity_agreement_pct": qty_pct,
+            "covered": int(len(pr_advice)),
+            "detail": "%d real PRs raised Oct-Dec 2025: %.1f%% were raised when stock plus open POs was at or below the reorder point, and %.1f%% had a quantity within 25%% of order-up-to-max." % (n, date_pct or 0, qty_pct or 0)}
 
 
 def _score_vs_labels(m, pred_sm_nm, dupes):

@@ -78,7 +78,7 @@ export function Value() {
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Order value saving" value={inrShort(ss?.order_value_saving_inr ?? 0)} title={inrFull(ss?.order_value_saving_inr ?? 0)} sub="Ordering to the advice, not to maximum" tone="good" />
         <Tile label="Annual holding saving" value={inrShort(ss?.annual_holding_saving_inr ?? 0)} title={inrFull(ss?.annual_holding_saving_inr ?? 0)} sub={`At ${pct((ss?.holding_rate ?? 0.08) * 100, 0)} holding cost per year`} tone="good" />
-        <Tile label="PR count reduction" value={String(ss?.pr_count_reduction ?? 0)} sub={`${ss?.baseline_pr_count ?? 0} baseline → ${ss?.advised_pr_count ?? 0} advised`} tone="good" />
+        <Tile label="Fewer PRs than order-to-max" value={String(ss?.pr_count_reduction ?? 0)} sub={`${ss?.baseline_pr_count ?? 0} materials topped up → ${ss?.advised_pr_count ?? 0} advised PRs`} tone="good" />
         <Tile label="Reduction opportunity" value={inrShort(oppTotal)} title={inrFull(oppTotal)} sub={`${oppRows.length} materials, each counted once`} tone="warn" />
       </div>
 

@@ -11,6 +11,7 @@ interface PocItem {
   target_pct?: number
   meets_90?: boolean
   note?: string
+  detail?: string
   covered?: number
   pairs?: number
   backtest?: { horizon: string; horizon_end: string; tp: number; fp: number; fn: number; precision: number; recall: number }[]
@@ -116,8 +117,9 @@ export function Poc() {
               {i.meets_90 !== undefined && <Badge tone={i.meets_90 ? 'good' : 'bad'}>{i.meets_90 ? 'Meets 90%' : 'Below 90%'}</Badge>}
               {i.covered !== undefined && <span className="num text-sm text-muted">{num(i.covered, 0)} recommendations</span>}
               {i.pairs !== undefined && <span className="num text-sm text-muted">{num(i.pairs, 0)} candidate pairs</span>}
+              {i.detail && <span className="text-xs text-muted w-full">{i.detail}</span>}
               {i.note && <Badge tone="neutral">To be scored on live data</Badge>}
-              {i.backtest && <span className="text-sm text-muted">every case caught; detail below</span>}
+              {i.backtest && <span className="text-sm text-muted">detail below</span>}
             </li>
           ))}
         </ul>
@@ -128,7 +130,7 @@ export function Poc() {
           <div className="p-4 pb-0">
             <SectionTitle
               title="Predicting slow and non-moving spares"
-              sub="Every spare that later went slow or non-moving was caught. At 6 and 12 months the prediction is deliberately cautious, so it also flags many that stayed active."
+              sub="How many spares that later went slow or non-moving were flagged in advance, at 3, 6 and 12 months."
             />
           </div>
           <DataTable cols={btCols} rows={btRows} csvName="poc_predicted_sm_nm_backtest" />
