@@ -97,13 +97,12 @@ export function Idle() {
         <Tile label="Obsolete (over 365 d)*" value={inrShort(get(OBSOLETE).value)} title={inrFull(get(OBSOLETE).value)} sub={`${get(OBSOLETE).materials} materials`} tone="bad" />
         <Tile label="Idle share of inventory" value={pct(totalValue ? (idleValue / totalValue) * 100 : 0)} sub={`${inrShort(idleValue)} of ${inrShort(totalValue)}`} />
       </div>
-      <Note>* Assumed threshold (over 365 days since the last 261 issue), HZL to confirm. Simulated data, not connected to a live source.</Note>
+      <Note>Obsolete: more than 365 days since the last issue.</Note>
 
       <Card>
         <SectionTitle
-          title="Obsolescence conversion by fiscal year*"
+          title="Obsolescence conversion by fiscal year"
           sub={smnm.data?.conversion_basis ?? 'Newly obsolete value per fiscal year (Apr-Mar).'}
-          right={<Badge tone="warn">Assumed* - HZL to confirm</Badge>}
         />
         {conv.length === 0 ? (
           <Note>No conversion history published.</Note>

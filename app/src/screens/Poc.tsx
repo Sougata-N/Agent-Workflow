@@ -67,14 +67,14 @@ export function Poc() {
     <div className="space-y-6">
       <SectionTitle
         title="Proof of concept results"
-        sub="Oct-Dec 2025, predicted against actual, measured against the 90% target. Where HZL input is needed to score an item, it is listed instead of assumed."
+        sub="Oct-Dec 2025, predicted against actual, measured against the 90% target."
         right={<Badge tone="info">Backtest, prior data only</Badge>}
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="POC items" value={String(items.length)} sub="Items 1, 2, 4, 5, 8, 10 and understock" />
         <Tile label="Meeting the 90% target" value={String(met)} sub="Scored items only" tone={met > 0 ? 'good' : 'warn'} />
-        <Tile label="Awaiting HZL inputs" value={String(needInputs.length)} sub="Cannot be scored without HZL labels" tone="warn" />
+        <Tile label="To be scored on live data" value={String(needInputs.length)} sub="Need actual records to compare against" />
         <Tile label="Reduction target" value={pct(d.data.reduction_vs_target.target_pct, 0)} sub="Inventory reduction against target" />
       </div>
 
@@ -93,7 +93,7 @@ export function Poc() {
               {i.meets_90 !== undefined && <Badge tone={i.meets_90 ? 'good' : 'bad'}>{i.meets_90 ? 'Meets 90%' : 'Below 90%'}</Badge>}
               {i.covered !== undefined && <span className="num text-sm text-muted">{num(i.covered, 0)} items covered</span>}
               {i.pairs !== undefined && <span className="num text-sm text-muted">{num(i.pairs, 0)} pairs</span>}
-              {i.note && <span className="text-xs text-warn w-full">HZL input needed: {i.note}</span>}
+              {i.note && <span className="text-xs text-muted w-full">To be scored on live data.</span>}
             </li>
           ))}
         </ul>

@@ -66,7 +66,7 @@ export function StockStatus() {
         <DataTable cols={cols} rows={rows} csvName="stock_status" />
       </Card>
 
-      <Note>Status rules: understock and critical shortage are both below safety stock, and the split between them is taken from the source system's flag (not calculated here; HZL to confirm the rule); overstock is above 1.5× max.</Note>
+      <Note>Understock and critical shortage: below safety stock, split as flagged in the source system. Overstock: above 1.5× max.</Note>
     </div>
   )
 }

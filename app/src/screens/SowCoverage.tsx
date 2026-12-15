@@ -1,5 +1,5 @@
 import { useApp } from '../app/state'
-import { Badge, Card, Note, SectionTitle, Tile } from '../components/ui'
+import { Badge, Card, SectionTitle, Tile } from '../components/ui'
 import { SOW, SOW_STATUS, type SowStatus } from '../data/sow'
 import { navLabel } from './registry'
 
@@ -12,14 +12,14 @@ export function SowCoverage() {
     <div className="space-y-6">
       <SectionTitle
         title="SOW coverage"
-        sub="Each requirement in the Statement of Work, the screen that covers it, and how far this proof of concept takes it."
+        sub="Each requirement in the Statement of Work and the screen that covers it."
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label={SOW_STATUS.demo.label} value={String(n('demo'))} sub={`of ${all.length} requirements`} tone="good" />
-        <Tile label={SOW_STATUS['needs-hzl'].label} value={String(n('needs-hzl'))} sub="Calculated, waiting for HZL data or confirmation to score" tone="accent" />
-        <Tile label={SOW_STATUS.simulated.label} value={String(n('simulated'))} sub="SAP, mail and push are previewed only" tone="warn" />
-        <Tile label={SOW_STATUS['not-in-poc'].label} value={String(n('not-in-poc'))} sub="Planned for the production build" />
+        <Tile label={SOW_STATUS['needs-hzl'].label} value={String(n('needs-hzl'))} sub="Accuracy measured once live records are available" tone="accent" />
+        <Tile label={SOW_STATUS.simulated.label} value={String(n('simulated'))} sub="SAP approval, mail and push" tone="warn" />
+        <Tile label={SOW_STATUS['not-in-poc'].label} value={String(n('not-in-poc'))} sub="Platform hosting and data resilience" />
       </div>
 
       {SOW.map((sec) => (
@@ -67,10 +67,6 @@ export function SowCoverage() {
         </Card>
       ))}
 
-      <Note>
-        Statuses describe this proof of concept on synthetic demo data. “Shown on demo data” means the capability works end to end on the demo data set; it
-        is not a statement about HZL’s actual inventory.
-      </Note>
     </div>
   )
 }

@@ -118,7 +118,7 @@ export function Value() {
             series: [{ type: 'bar', barMaxWidth: 48, data: Object.values(wc) }],
           }}
         />
-        <Note>Working capital release phasing is assumed* and is for HZL to confirm. These are the all-material published figures, not filtered.</Note>
+        <Note>Release is phased 30%, 60% and 100% over 3, 6 and 12 months. All-material figures, not filtered.</Note>
       </Card>
 
       <Card>

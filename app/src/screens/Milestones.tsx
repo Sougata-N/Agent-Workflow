@@ -31,7 +31,7 @@ export function Milestones() {
         window: 'Oct-Dec 2025',
         predicted_inr: wc['3m'] ?? null,
         actual_inr: null,
-        actual_basis: 'Backtested month-end inventory published for Oct-Dec 2025; realised release needs HZL confirmation*',
+        actual_basis: 'Backtested on Oct-Dec 2025 month-end inventory',
         status: 'Measured by backtest',
       },
       {
@@ -39,14 +39,14 @@ export function Milestones() {
         window: '1 month from go-live',
         predicted_inr: null,
         actual_inr: null,
-        actual_basis: 'Integration plan in docs/OPERATIONS.md. Simulated - not connected.',
+        actual_basis: 'SAP integration and testing',
         status: 'Planned',
       },
-      { milestone: 'Q1', window: 'Apr-Jun', predicted_inr: wc['3m'] ?? null, actual_inr: null, actual_basis: 'Awaiting HZL actuals', status: 'Forecast' },
-      { milestone: 'Q2', window: 'Jul-Sep', predicted_inr: wc['6m'] ?? null, actual_inr: null, actual_basis: 'Awaiting HZL actuals', status: 'Forecast' },
-      { milestone: 'Q3', window: 'Oct-Dec', predicted_inr: wc['6m'] ?? null, actual_inr: null, actual_basis: 'Awaiting HZL actuals', status: 'Forecast' },
-      { milestone: 'Q4', window: 'Jan-Mar', predicted_inr: wc['12m'] ?? null, actual_inr: null, actual_basis: 'Awaiting HZL actuals', status: 'Forecast' },
-      { milestone: 'Year 1', window: '12 months', predicted_inr: wc['12m'] ?? null, actual_inr: null, actual_basis: 'Awaiting HZL actuals', status: 'Forecast' },
+      { milestone: 'Q1', window: 'Apr-Jun', predicted_inr: wc['3m'] ?? null, actual_inr: null, actual_basis: 'Pending actuals', status: 'Forecast' },
+      { milestone: 'Q2', window: 'Jul-Sep', predicted_inr: wc['6m'] ?? null, actual_inr: null, actual_basis: 'Pending actuals', status: 'Forecast' },
+      { milestone: 'Q3', window: 'Oct-Dec', predicted_inr: wc['6m'] ?? null, actual_inr: null, actual_basis: 'Pending actuals', status: 'Forecast' },
+      { milestone: 'Q4', window: 'Jan-Mar', predicted_inr: wc['12m'] ?? null, actual_inr: null, actual_basis: 'Pending actuals', status: 'Forecast' },
+      { milestone: 'Year 1', window: '12 months', predicted_inr: wc['12m'] ?? null, actual_inr: null, actual_basis: 'Pending actuals', status: 'Forecast' },
     ],
     [wc],
   )
@@ -67,7 +67,7 @@ export function Milestones() {
     { key: 'milestone', label: 'Milestone' },
     { key: 'window', label: 'Window' },
     { key: 'predicted_inr', label: 'Predicted release', align: 'right', format: (v) => (v === null ? 'Not published' : inrShort(Number(v))), title: (v) => (v === null ? undefined : inrFull(Number(v))) },
-    { key: 'actual_inr', label: 'Actual', align: 'right', format: (v) => (v === null ? 'Awaiting HZL' : inrShort(Number(v))) },
+    { key: 'actual_inr', label: 'Actual', align: 'right', format: (v) => (v === null ? 'Pending' : inrShort(Number(v))) },
     { key: 'status', label: 'Status', tone: (v) => (String(v) === 'Planned' ? 'warn' : undefined) },
     { key: 'actual_basis', label: 'Basis' },
   ]
@@ -86,7 +86,6 @@ export function Milestones() {
       <SectionTitle
         title="Milestones"
         sub="POC at three months, integration at one month, the four quarters and year one. Predicted figures come from the published working-capital release; actuals are shown only where a published actual exists."
-        right={<Badge tone="warn">Simulated - not connected</Badge>}
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">

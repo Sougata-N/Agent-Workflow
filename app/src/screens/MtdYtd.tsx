@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters } from '../data/selectors'
-import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Badge } from '../components/ui'
+import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { fiscalHalf, fiscalYear, inrFull, inrShort, qty } from '../data/format'
@@ -77,8 +77,7 @@ export function MtdYtd() {
     <div className="space-y-6">
       <SectionTitle
         title="Month to date and year to date"
-        sub={`Net consumption (261 issues less 262 returns) for the current month ${month} and fiscal year ${fy} (Apr-Mar). Quantities are shown per unit of measure* and never added across units.`}
-        right={<Badge tone="warn">UoM split assumed* - HZL to confirm reporting unit</Badge>}
+        sub={`Net consumption (261 issues less 262 returns) for the current month ${month} and fiscal year ${fy} (Apr-Mar). Quantities are shown per unit of measure and never added across units.`}
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">

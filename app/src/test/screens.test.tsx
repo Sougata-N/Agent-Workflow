@@ -62,11 +62,11 @@ describe('every screen renders from the published data', () => {
 })
 
 describe('the shell', () => {
-  it('shows the as-of date, last and next refresh and the Variance definition', async () => {
+  it('shows the as-of date, last and next refresh and the synthetic-data note', async () => {
     renderAt('overview')
     await waitFor(() => expect(screen.getAllByText(/Data as of/).length).toBeGreaterThan(0), { timeout: 30000 })
     expect(screen.getAllByText(/Last refresh/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Variance = Plan - PO/)).toBeInTheDocument()
+    expect(screen.getAllByText(/synthetic data/).length).toBeGreaterThan(0)
   })
 
   it('names only Neon and Context Flow as the source', async () => {

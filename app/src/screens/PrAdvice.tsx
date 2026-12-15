@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, sum } from '../data/selectors'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, SimulatedTag, Tile } from '../components/ui'
+import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
 import { DataTable, type Col } from '../components/DataTable'
 import { downloadCsv, inrFull, inrShort, num, qty } from '../data/format'
 import { loadWorkflow, NEXT_STATES, saveWorkflow, stateOf, transition, type PrRecord, type PrState } from '../data/workflow'
@@ -88,8 +88,8 @@ export function PrAdvice() {
     <div className="space-y-6">
       <SectionTitle
         title="PR advice and requisition workflow"
-        sub="Active, non-overstock materials. The PR date is when stock plus pipeline is projected to hit the reorder point, pulled back by the lead time. Quantity tops up to max, respecting MOQ and order multiple."
-        right={<SimulatedTag />}
+        sub="Active, non-overstock materials. The PR date is when stock plus open orders is projected to reach the reorder point. Quantity tops up to max, respecting MOQ and order multiple."
+        right={<Badge tone="neutral">Approval flow is a preview</Badge>}
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -175,7 +175,7 @@ export function PrAdvice() {
             )}
           </div>
         )}
-        <Note>Simulated - not connected. Nothing is sent to any system; the workflow lives in this browser.</Note>
+        <Note>The approval flow is a preview and is kept in this browser.</Note>
       </Card>
 
       <Card className="p-0">

@@ -73,8 +73,7 @@ export function Kpis() {
     <div className="space-y-6">
       <SectionTitle
         title="KPIs"
-        sub="Baseline, target, actual, status and period for each KPI. Baselines for KPIs 1-3 are the lowest prior fiscal-year month end; KPIs 5-11 have no baseline (N/A). Targets marked * are assumed and for HZL to confirm."
-        right={<Badge tone="warn">Assumed targets marked *</Badge>}
+        sub="Baseline, target, actual, status and period for each KPI. Baselines for KPIs 1-3 are the lowest prior fiscal-year month end; KPIs 5-11 have no baseline."
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">

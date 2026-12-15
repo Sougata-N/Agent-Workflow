@@ -15,7 +15,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="min-w-0">
             <h1 className="text-base font-semibold text-fg truncate">HZL AI inventory control</h1>
             <p className="text-xs text-muted truncate">
-              Stores and spares (ZSPR / ZSPN) · Plant HZL_DEMO_01 · Proof of concept
+              Stores and spares (ZSPR / ZSPN) · Plant HZL_DEMO_01 · Proof of concept on synthetic data
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs">
@@ -63,10 +63,6 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="min-w-0 flex-1">
-          <div className="border-b border-line bg-surface2 px-4 py-2 text-xs text-warn" role="note">
-            <span className="font-semibold">Demonstration on synthetic data.</span> Figures show what the system can do, not HZL’s actual position. Items
-            marked * need HZL confirmation.
-          </div>
           {!NO_FILTER.has(route) && <FilterBar />}
 
           <main className="mx-auto max-w-[1280px] px-4 py-6">
@@ -80,10 +76,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
           <footer className="border-t border-line bg-surface">
         <div className="mx-auto max-w-[1280px] px-4 py-4 text-xs text-faint space-y-1">
-          <p>Source: Neon neondb.public via Context Flow</p>
-          <p>{manifest?.dataLabel}</p>
-          <p>{manifest?.disclaimer}</p>
-          <p>Variance = Plan - PO (positive means under plan). Refresh schedule: {manifest?.refresh.schedule}.</p>
+          <p>Proof of concept on synthetic data · * assumed value · Source: Neon neondb.public via Context Flow</p>
         </div>
           </footer>
         </div>

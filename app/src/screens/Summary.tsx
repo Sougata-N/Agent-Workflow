@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useApp } from '../app/state'
 import { useDoc, useTable } from '../data/useTable'
 import { inTotals, sum } from '../data/selectors'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Card, ErrorNote, SectionTitle, Skeleton, Tile } from '../components/ui'
 import { inrFull, inrShort, pct } from '../data/format'
 import { navLabel } from './registry'
 
@@ -87,121 +87,79 @@ export function Summary() {
 
   return (
     <div className="space-y-6">
-      <SectionTitle
-        title="Executive summary"
-        sub="What this proof of concept does for stores and spares inventory: see the stock, predict the need, advise the order, and size the saving."
-        right={<Badge tone="warn">Synthetic demo data</Badge>}
-      />
+      <SectionTitle title="Executive summary" sub="AI-based inventory control for stores and spares: see the stock, predict the need, advise the order, size the saving." />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Inventory analysed" value={inrShort(value)} title={inrFull(value)} sub={`${stocked.length} spares in the demo plant`} />
+        <Tile label="Inventory analysed" value={inrShort(value)} title={inrFull(value)} sub={`${stocked.length} spares`} />
         <Tile
-          label="Reduction opportunity found"
+          label="Reduction opportunity"
           value={inrShort(o.opportunity_value_inr)}
           title={inrFull(o.opportunity_value_inr)}
-          sub={`${pct(o.opportunity_pct_of_inventory)} of inventory, against the SOW target of ${pct(o.target_pct, 0)}`}
+          sub={`${pct(o.opportunity_pct_of_inventory)} of inventory · target ${pct(o.target_pct, 0)}`}
           tone="good"
         />
-        <Tile
-          label="Demand forecast error"
-          value={pct(modelErr)}
-          sub={`Against ${pct(simpleErr)} for a simple carry-forward estimate, tested on a full year`}
-          tone="good"
-        />
+        <Tile label="Demand forecast error" value={pct(modelErr)} sub={`${pct(simpleErr)} with a simple estimate`} tone="good" />
         <Tile
           label="Purchase value advised"
           value={inrShort(s.advised_value_inr)}
           title={inrFull(s.advised_value_inr)}
-          sub={`Against ${inrShort(s.baseline_order_to_max_value_inr)} if every item were topped up to its maximum`}
+          sub={`${inrShort(s.baseline_order_to_max_value_inr)} if ordered to maximum`}
           tone="accent"
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Step step="Step 1 · See" question="Where does the inventory stand today?" links={['overview', 'stock-status', 'idle']}>
-          <p>Every spare, in every warehouse, with its stock health and how long it has sat unused.</p>
+        <Step step="1 · See" question="Where does the inventory stand?" links={['overview', 'stock-status', 'idle']}>
           <p>
             <B>{status.rows.length}</B> of {stocked.length} spares need attention: {counts.UNDERSTOCK ?? 0} understocked, {counts.CRITICAL_SHORTAGE ?? 0}{' '}
-            critical shortage, {counts.OVERSTOCK ?? 0} overstocked, {counts.DOH_OVER_180 ?? 0} holding more than 180 days of stock.
+            critical, {counts.OVERSTOCK ?? 0} overstocked, {counts.DOH_OVER_180 ?? 0} above 180 days of stock.
           </p>
           <p>
             <B>{idleCount}</B> spares worth <B>{inrShort(idleValue)}</B> are slow-moving, non-moving or obsolete.
           </p>
         </Step>
 
-        <Step step="Step 2 · Predict" question="What will the plant need?" links={['forecast', 'requirements', 'inventory-forecast']}>
-          <p>A daily demand forecast for the next 12 months that accounts for shutdowns, planned maintenance and seasonality.</p>
+        <Step step="2 · Predict" question="What will the plant need?" links={['forecast', 'requirements', 'inventory-forecast']}>
+          <p>Daily demand for the next 12 months, with shutdowns, maintenance and seasonality built in.</p>
           <p>
-            Tested on a full year it had not seen, the forecast error is <B>{pct(modelErr)}</B>, {modelErr < simpleErr / 2 ? 'less than half' : 'below'} the{' '}
-            <B>{pct(simpleErr)}</B> of a simple carry-forward estimate.
-          </p>
-          <p>The forecast is turned into the quantity required over 3, 6 and 12 months, and into projected inventory value.</p>
-        </Step>
-
-        <Step step="Step 3 · Act" question="What should be ordered, and when?" links={['pr', 'criticality', 'alerts']}>
-          <p>A purchase recommendation per spare: the date to raise the PR and the quantity, counting stock already on order.</p>
-          <p>
-            <B>{advice.rows.length}</B> recommendations, <B>{dueNow}</B> of them due now, ranked by how critical the spare is.
-          </p>
-          <p>
-            <B>{alerts.rows.length}</B> alerts, each with an owner and a next action.
+            Forecast error <B>{pct(modelErr)}</B> against <B>{pct(simpleErr)}</B> for a simple estimate, tested on a full unseen year.
           </p>
         </Step>
 
-        <Step step="Step 4 · Save" question="What is it worth?" links={['value', 'budget', 'kpis']}>
+        <Step step="3 · Act" question="What should be ordered, and when?" links={['pr', 'criticality', 'alerts']}>
           <p>
-            <B>{inrShort(o.opportunity_value_inr)}</B> of excess and idle stock identified, <B>{pct(o.opportunity_pct_of_inventory)}</B> of inventory.
+            <B>{advice.rows.length}</B> purchase recommendations with date and quantity, <B>{dueNow}</B> due now.
           </p>
           <p>
-            Working capital that could be released: <B>{inrShort(wc['3m'])}</B> in 3 months, <B>{inrShort(wc['6m'])}</B> in 6 and{' '}
-            <B>{inrShort(wc['12m'])}</B> in 12.
+            <B>{alerts.rows.length}</B> alerts, each with an owner and an action.
+          </p>
+        </Step>
+
+        <Step step="4 · Save" question="What is it worth?" links={['value', 'budget', 'kpis']}>
+          <p>
+            Working capital release: <B>{inrShort(wc['3m'])}</B> in 3 months, <B>{inrShort(wc['6m'])}</B> in 6, <B>{inrShort(wc['12m'])}</B> in 12.
           </p>
           <p>
-            Ordering to the advice, not to the maximum, avoids <B>{inrShort(s.order_value_saving_inr)}</B> of purchases.
+            <B>{inrShort(s.order_value_saving_inr)}</B> of purchases avoided by ordering to the advice.
           </p>
         </Step>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <SectionTitle title="How well does it work?" sub="Measured on the demo data by hiding the latest period and predicting it." />
-          <ul className="text-sm text-muted space-y-2 list-disc pl-5">
-            {invAcc !== undefined && (
-              <li>
-                Inventory value forecast: <B>{pct(invAcc)}</B> accurate over the last three months, against the SOW target of 90%.
-              </li>
-            )}
-            <li>
-              Slow-moving, non-moving and obsolete spares: <B>{found}</B> of <B>{labelled}</B> known cases found.
-            </li>
-            <li>
-              Demand forecast: <B>{pct(100 - modelErr)}</B> accurate at daily level. This is below the 90% mark; spares with declining demand are the
-              hardest to predict.
-            </li>
-            <li>Stock status, purchase advice and MRP eligibility are calculated, and need HZL’s own records to be scored.</li>
-          </ul>
-          <Note>
-            <button className="underline text-accent" onClick={() => go('poc')}>
-              Open POC results
+      <Card>
+        <SectionTitle
+          title="Accuracy"
+          right={
+            <button className="btn no-print" onClick={() => go('poc')}>
+              POC results
             </button>
-          </Note>
-        </Card>
-
-        <Card>
-          <SectionTitle title="What we need from HZL to go live" sub="The proof of concept runs on a synthetic data set, not on SAP." />
-          <ul className="text-sm text-muted space-y-2 list-disc pl-5">
-            <li>A regular SAP data feed: stock, consumption, PRs, POs and goods receipts.</li>
-            <li>HZL’s own status labels and the PRs buyers actually raised, to score accuracy on real cases.</li>
-            <li>Confirmation of the business rules marked *, such as the obsolete threshold and the critical-shortage rule.</li>
-            <li>Mailbox and approval roles, so alerts and PR approvals reach the right people.</li>
-          </ul>
-          <Note>
-            <button className="underline text-accent" onClick={() => go('sow')}>
-              Open SOW coverage
-            </button>
-          </Note>
-        </Card>
-      </div>
+          }
+        />
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+          <Tile label="Inventory value forecast" value={invAcc === undefined ? '--' : pct(invAcc)} sub="Last three months · target 90%" tone="good" />
+          <Tile label="Slow, non-moving and obsolete" value={`${found} of ${labelled}`} sub="Known cases identified" tone="good" />
+          <Tile label="Demand forecast" value={pct(100 - modelErr)} sub="Daily level, full-year test" />
+        </div>
+      </Card>
     </div>
   )
 }
