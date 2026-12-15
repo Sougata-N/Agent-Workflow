@@ -1,17 +1,18 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, groupSum, inTotals, sum } from '../data/selectors'
 import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
-import { inrFull, inrShort, qty } from '../data/format'
+import { inrFull, inrShort, num, qty } from '../data/format'
 import { label } from '../data/labels'
 
 const money = (v: unknown) => inrShort(Number(v ?? 0))
 
 export function Visibility() {
   const { filters } = useApp()
+  const [view, setView] = useState<'value' | 'qty'>('value')
   const mats = useTable('materials.json')
   const wh = useTable('stock_wh.json')
   const pipeline = useTable('pipeline_open_pos.json')
@@ -23,6 +24,18 @@ export function Visibility() {
 
   const noStock = rows.filter((r) => r.has_stock === false)
   const byWh = useMemo(() => groupSum(whRows, 'warehouse', 'inventory_value_inr'), [whRows])
+  // Quantity per warehouse and unit of measure. Units are never added together, so each unit is its own series.
+  const qtyByUom = useMemo(() => {
+    const acc = new Map<string, Map<string, number>>()
+    for (const r of whRows) {
+      const u = String(r.uom ?? '')
+      const w = String(r.warehouse ?? '')
+      const m = acc.get(u) ?? new Map<string, number>()
+      m.set(w, (m.get(w) ?? 0) + Number(r.available_qty ?? 0))
+      acc.set(u, m)
+    }
+    return [...acc.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+  }, [whRows])
 
   if (mats.error) return <ErrorNote message={mats.error} />
   if (mats.loading || !mats.rows) return <Skeleton rows={5} />
@@ -85,18 +98,51 @@ export function Visibility() {
       </div>
 
       <Card>
-        <SectionTitle title="Stock value by warehouse" />
-        <Chart
-          ariaLabel="Stock value by warehouse"
-          height={300}
-          option={{
-            tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrFull(v) },
-            grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
-            xAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
-            yAxis: { type: 'category', data: byWh.map((d) => d.key).reverse() },
-            series: [{ type: 'bar', data: byWh.map((d) => d.value).reverse(), barMaxWidth: 22 }],
-          }}
+        <SectionTitle
+          title={view === 'value' ? 'Stock value by warehouse' : 'Stock quantity by warehouse'}
+          sub={view === 'value' ? undefined : 'Available quantity per unit of measure. Units are never added together, so each unit has its own bar.'}
+          right={
+            <div className="flex gap-2" role="group" aria-label="Chart measure">
+              <button className={`btn ${view === 'value' ? 'btn-primary' : ''}`} aria-pressed={view === 'value'} onClick={() => setView('value')}>
+                Value
+              </button>
+              <button className={`btn ${view === 'qty' ? 'btn-primary' : ''}`} aria-pressed={view === 'qty'} onClick={() => setView('qty')}>
+                Quantity
+              </button>
+            </div>
+          }
         />
+        {view === 'value' ? (
+          <Chart
+            ariaLabel="Stock value by warehouse"
+            height={300}
+            option={{
+              tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrFull(v) },
+              grid: { left: 8, right: 56, top: 8, bottom: 8, containLabel: true },
+              xAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
+              yAxis: { type: 'category', data: byWh.map((d) => d.key).reverse() },
+              series: [{ type: 'bar', data: byWh.map((d) => d.value).reverse(), barMaxWidth: 22 }],
+            }}
+          />
+        ) : (
+          <Chart
+            ariaLabel="Stock quantity by warehouse and unit of measure"
+            height={Math.max(300, byWh.length * 56)}
+            option={{
+              tooltip: { trigger: 'axis', valueFormatter: (v: number) => num(v, 0) },
+              legend: { top: 0 },
+              grid: { left: 8, right: 56, top: 32, bottom: 8, containLabel: true },
+              xAxis: { type: 'value', axisLabel: { formatter: (v: number) => num(v, 0) } },
+              yAxis: { type: 'category', data: byWh.map((d) => d.key).reverse() },
+              series: qtyByUom.map(([uom, m]) => ({
+                name: uom,
+                type: 'bar',
+                barMaxWidth: 16,
+                data: byWh.map((d) => m.get(d.key) ?? 0).reverse(),
+              })),
+            }}
+          />
+        )}
       </Card>
 
       <Card className="p-0">
