@@ -1,6 +1,7 @@
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { options, type Filters } from '../data/selectors'
+import { friendly } from '../data/format'
 
 const DIMS: { key: keyof Filters; label: string; col: string }[] = [
   { key: 'warehouse', label: 'Warehouse', col: 'warehouse' },
@@ -44,7 +45,7 @@ export function FilterBar() {
               <option value="ALL">All</option>
               {options(rows, d.col).map((o) => (
                 <option key={o} value={o}>
-                  {o}
+                  {friendly(o)}
                 </option>
               ))}
             </select>

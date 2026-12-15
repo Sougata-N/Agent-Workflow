@@ -1,5 +1,5 @@
 """T3 areas 10-12: duplicates within group, savings, opportunity."""
-import os, sys
+import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from t3_lib import *
 
@@ -12,6 +12,8 @@ def area10(m):
         for i in range(len(recs)):
             for j in range(i + 1, len(recs)):
                 a, b = recs[i], recs[j]
+                if sorted(re.findall(r"\d+", a.material_description)) != sorted(re.findall(r"\d+", b.material_description)):
+                    continue   # a different size or rating is a different item, not a duplicate
                 sc = sim_score(a.material_description, b.material_description)
                 if sc >= 0.80:
                     rows.append([grp, a.material_id, b.material_id, a.material_description, b.material_description,
@@ -21,7 +23,7 @@ def area10(m):
     write_table("insight_duplicates", df,
                 "Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review.",
                 "one row per candidate duplicate pair", "materials.json (Neon via Context Flow)",
-                "Score = 1 - Levenshtein distance / length on tokens lowercased and sorted. Threshold 0.80*. Pairs are candidates for human review, not confirmed duplicates.",
+                "Score = 1 - Levenshtein distance / length on tokens lowercased and sorted. Threshold 0.80*. Pairs whose size or rating numbers differ are not candidates. Pairs are candidates for human review, not confirmed duplicates.",
                 {"pairs": len(df)})
     check("area10 pairs", True, "%d pairs" % len(df))
     return df

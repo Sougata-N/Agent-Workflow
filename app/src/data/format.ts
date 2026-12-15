@@ -76,3 +76,26 @@ export function downloadCsv(name: string, columns: string[], rows: unknown[][]):
   a.click()
   URL.revokeObjectURL(url)
 }
+
+const FRIENDLY: Record<string, string> = {
+  NM: 'Non-moving',
+  SM: 'Slow-moving',
+  NO_MOVEMENT: 'No movement',
+  DOH_OVER_180: 'Days on hand over 180',
+  GROSS_INVENTORY_VALUE_INR: 'Gross inventory value',
+  NON_MOVING_VALUE_INR: 'Non-moving inventory value',
+  SLOW_MOVING_VALUE_INR: 'Slow-moving inventory value',
+  OBSOLETE_VALUE_INR: 'Obsolete inventory value',
+  PR_COUNT: 'PRs raised per month',
+  DAYS_ON_HAND: 'Days on hand',
+}
+
+/** Readable label for a system code such as CRITICAL_SHORTAGE; ids (HZL...) and unknown text pass through. */
+export function friendly(code: string): string {
+  if (FRIENDLY[code]) return FRIENDLY[code]
+  if (!/^[A-Z0-9]+(_[A-Z0-9]+)*$/.test(code) || /^HZL/.test(code) || /^\d/.test(code) || !code.includes('_')) {
+    return /^[A-Z]{4,}$/.test(code) && !/^Z[A-Z]{3}$/.test(code) ? code.charAt(0) + code.slice(1).toLowerCase() : code
+  }
+  const t = code.replace(/_/g, ' ').toLowerCase()
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}

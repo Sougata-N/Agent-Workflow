@@ -3,7 +3,7 @@ import { useTable } from '../data/useTable'
 import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
-import { inrFull, inrShort, num, pct } from '../data/format'
+import { friendly, inrFull, inrShort, num, pct } from '../data/format'
 import type { Row } from '../data/types'
 
 interface KpiMeta {
@@ -104,7 +104,7 @@ export function Kpis() {
             <select className="ctl" aria-label="KPI series" value={series} onChange={(e) => setSeries(e.target.value)}>
               {Object.keys(meta?.history ?? {}).map((k) => (
                 <option key={k} value={k}>
-                  {k}
+                  {friendly(k)}
                 </option>
               ))}
             </select>

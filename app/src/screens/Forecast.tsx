@@ -12,7 +12,8 @@ interface BacktestDoc {
   BACKTEST: string
   experiment: Record<string, unknown>
   overall: Record<string, { mae: number; wape: number; bias: number; n: number }>
-  wape_horizon: Record<string, number>
+  wape_horizon: Record<string, number | { model?: number }>
+  final_overall?: { wape: number }
   by_type: Record<string, Record<string, { wape: number; mae: number; bias: number; monthly_wape?: number }>>
   by_xyz: Record<string, unknown>
   by_shutdown_day: Record<string, unknown>
@@ -110,7 +111,7 @@ export function Forecast() {
         <Tile label="Best model" value={String(ex.bestModel ?? '--')} sub={`Preset ${String(ex.preset ?? '--')}, engine ${String(ex.engine ?? '--')}`} />
         <Tile label="Validation RMSE" value={num(Number(ex.validationRmse ?? 0), 2)} sub="Primary metric, training validation" />
         <Tile label="Prediction length" value={String(ex.predictionLength ?? '--')} unit="days" sub="Covariates used: yes" />
-        <Tile label="Overall model WAPE" value={pct((overall.model?.wape ?? 0) * 100, 2)} sub={`vs naive ${pct((overall.naive?.wape ?? 0) * 100, 2)}`} tone="good" />
+        <Tile label="Forecast WAPE (published)" value={pct((bt.data?.final_overall?.wape ?? overall.model?.wape ?? 0) * 100, 2)} sub={`model alone ${pct((overall.model?.wape ?? 0) * 100, 2)} · naive ${pct((overall.naive?.wape ?? 0) * 100, 2)}`} tone="good" />
       </div>
 
       <Card>
@@ -182,7 +183,7 @@ export function Forecast() {
         <SectionTitle title="WAPE by horizon" right={<Badge tone="info">Backtest</Badge>} />
         <div className="grid gap-4 sm:grid-cols-3">
           {Object.entries(wapeH).map(([k, v]) => (
-            <Tile key={k} label={`WAPE ${k}`} value={pct(Number(v) * 100, 2)} sub="Lower is better" />
+            <Tile key={k} label={`WAPE ${k} days`} value={pct(Number(typeof v === 'object' ? v.model : v) * 100, 2)} sub="Model, lower is better" />
           ))}
         </div>
       </Card>

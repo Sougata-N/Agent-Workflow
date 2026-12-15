@@ -4,7 +4,7 @@ import { useTable } from '../data/useTable'
 import { applyFilters, groupSum, inTotals, sum, turnover } from '../data/selectors'
 import { Card, Note, SectionTitle, Skeleton, Tile, ErrorNote, Badge } from '../components/ui'
 import { Chart } from '../components/Chart'
-import { inrFull, inrShort, num } from '../data/format'
+import { friendly, inrFull, inrShort, num } from '../data/format'
 import type { Row } from '../data/types'
 
 export function Overview() {
@@ -88,7 +88,7 @@ export function Overview() {
                 trigger: 'axis',
                 valueFormatter: (v: number) => inrFull(v),
               },
-              xAxis: { type: 'category', data: byClass.map((d) => d.key) },
+              xAxis: { type: 'category', data: byClass.map((d) => friendly(d.key)), axisLabel: { interval: 0 } },
               yAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
               series: [{ type: 'bar', data: byClass.map((d) => d.value), barMaxWidth: 48 }],
             }}
@@ -110,7 +110,7 @@ export function Overview() {
                   radius: ['46%', '70%'],
                   itemStyle: { borderWidth: 2, borderColor: 'transparent' },
                   label: { formatter: '{b}' },
-                  data: byStatus.map(([k, v]) => ({ name: k, value: v })),
+                  data: byStatus.map(([k, v]) => ({ name: friendly(k), value: v })),
                 },
               ],
             }}
@@ -168,9 +168,9 @@ export function Overview() {
           height={320}
           option={{
             tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrFull(v) },
-            grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
+            grid: { left: 8, right: 56, top: 8, bottom: 8, containLabel: true },
             xAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
-            yAxis: { type: 'category', data: byGroup.map((d) => d.key).reverse() },
+            yAxis: { type: 'category', data: byGroup.map((d) => friendly(d.key)).reverse() },
             series: [{ type: 'bar', data: byGroup.map((d) => d.value).reverse(), barMaxWidth: 20 }],
           }}
         />

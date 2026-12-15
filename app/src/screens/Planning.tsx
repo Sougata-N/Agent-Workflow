@@ -95,7 +95,7 @@ export function Planning() {
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="MRP eligible" value={String(eligible)} sub={`${mrpRows.length - eligible} manual · used in 9 or more of 12 months and active`} tone="good" />
-        <Tile label="ROP or SS deviation over 10%" value={String(flagged)} sub={`${ropRows.length} materials reviewed`} tone="bad" />
+        <Tile label="ROP or SS deviation over 10%" value={String(flagged)} sub={`of ${ropRows.length} materials reviewed`} tone="bad" />
         <Tile label="ROP changes on record" value={String(histRows.length)} sub="Published change history" />
         <Tile label="Possible duplicate pairs" value={String(dupRows.length)} sub="Text similarity within a material group" tone="warn" />
       </div>

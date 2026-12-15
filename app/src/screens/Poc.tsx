@@ -11,6 +11,7 @@ interface PocItem {
   target_pct?: number
   meets_90?: boolean
   note?: string
+  detail?: string
   covered?: number
   pairs?: number
   backtest?: { horizon: string; horizon_end: string; tp: number; fp: number; fn: number; precision: number; recall: number }[]
@@ -93,6 +94,7 @@ export function Poc() {
               {i.meets_90 !== undefined && <Badge tone={i.meets_90 ? 'good' : 'bad'}>{i.meets_90 ? 'Meets 90%' : 'Below 90%'}</Badge>}
               {i.covered !== undefined && <span className="num text-sm text-muted">{num(i.covered, 0)} items covered</span>}
               {i.pairs !== undefined && <span className="num text-sm text-muted">{num(i.pairs, 0)} pairs</span>}
+              {i.detail && <span className="text-xs text-muted w-full">{i.detail}</span>}
               {i.note && <span className="text-xs text-warn w-full">HZL input needed: {i.note}</span>}
             </li>
           ))}

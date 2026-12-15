@@ -75,7 +75,7 @@ def area4(m, f):
 
 def _backtest(m, f):
     """Per-horizon backtest to 31 Dec 2025: using only consumption up to 2024-12-31, predict which
-    active-at-2024 items become SM/NM by 2025-03/06/12; score vs actual idle class at those dates."""
+    active-at-2024 items become SM/NM by 2025-03/06/12 (sharp recent fall or sporadic use); score vs actual idle class."""
     cons = L("consumption_daily"); cons["d"] = pd.to_datetime(cons.posting_date)
     iss = cons[cons.issue_261_qty > 0]
     out = []
@@ -89,9 +89,13 @@ def _backtest(m, f):
             idle_base = (base - lb).days
             if idle_base > 90:
                 continue  # only items active at base
-            # prediction: no further issue assumed after base (conservative run-rate lapse test)
-            pred_idle = (he - lb).days
-            pred_lapse = idle_class(pred_idle) in ("SM", "NM", "OBSOLETE")
+            # prediction from data up to base only: a sharp recent fall in issues, or sporadic use
+            # (issued in 6 or fewer of the last 12 months), signals a coming lapse
+            mine = iss[(iss.material_id == mid) & (iss.d <= base)]
+            recent = mine[mine.d > base - pd.Timedelta(days=90)].issue_261_qty.sum() / 90.0
+            prior = mine[(mine.d > base - pd.Timedelta(days=365)) & (mine.d <= base - pd.Timedelta(days=90))].issue_261_qty.sum() / 275.0
+            months = mine[mine.d > base - pd.Timedelta(days=365)].d.dt.to_period("M").nunique()
+            pred_lapse = (prior > 0 and recent < 0.5 * prior) or months <= 6
             last_act = iss[(iss.material_id == mid) & (iss.d <= he)].d.max()
             act_idle = (he - last_act).days if pd.notna(last_act) else (he - lb).days
             act_lapse = idle_class(act_idle) in ("SM", "NM", "OBSOLETE")
