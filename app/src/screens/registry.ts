@@ -14,7 +14,6 @@ const REF = 'Proof and reference'
 
 export const NAV: NavItem[] = [
   { id: 'summary', label: 'Executive summary', group: START },
-  { id: 'sow', label: 'SOW coverage', group: START },
   { id: 'overview', label: 'Inventory at a glance', group: A },
   { id: 'visibility', label: 'Stock by warehouse', group: A },
   { id: 'stock-status', label: 'Stock health', group: A },
@@ -31,13 +30,12 @@ export const NAV: NavItem[] = [
   { id: 'value', label: 'Savings and opportunity', group: D },
   { id: 'budget', label: 'Budget vs actual', group: D },
   { id: 'kpis', label: 'KPIs', group: D },
-  { id: 'poc', label: 'POC results', group: REF },
   { id: 'milestones', label: 'Milestones', group: REF },
   { id: 'variable-pay', label: 'Incentive example', group: REF },
   { id: 'reports', label: 'Reports', group: REF },
 ]
 
 /** Story pages that are not filtered by the global filter bar. */
-export const NO_FILTER = new Set(['summary', 'sow'])
+export const NO_FILTER = new Set(['summary'])
 
 export const navLabel = (id: string): string => NAV.find((n) => n.id === id)?.label ?? id

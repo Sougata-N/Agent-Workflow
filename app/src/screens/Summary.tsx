@@ -47,7 +47,6 @@ function Step({ step, question, children, links }: { step: string; question: str
 const B = ({ children }: { children: ReactNode }) => <span className="num font-semibold text-fg">{children}</span>
 
 export function Summary() {
-  const { go } = useApp()
   const mats = useTable('materials.json')
   const opp = useTable('insight_opportunity.json')
   const sav = useTable('insight_savings.json')
@@ -146,14 +145,7 @@ export function Summary() {
       </div>
 
       <Card>
-        <SectionTitle
-          title="Accuracy"
-          right={
-            <button className="btn no-print" onClick={() => go('poc')}>
-              POC results
-            </button>
-          }
-        />
+        <SectionTitle title="Accuracy" />
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
           <Tile label="Inventory value forecast" value={invAcc === undefined ? '--' : pct(invAcc)} sub="Last three months · target 90%" tone="good" />
           <Tile label="Slow, non-moving and obsolete" value={`${found} of ${labelled}`} sub="Known cases identified" tone="good" />
