@@ -6,14 +6,17 @@ import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../c
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, num, qty } from '../data/format'
 
+const HORIZON_NAMES = ['3 months', '6 months', '1 year']
+
 export function Requirements() {
   const { filters } = useApp()
   const t = useTable('requirement_forecast.json')
-  const [horizon, setHorizon] = useState('ALL')
+  const [picked, setPicked] = useState('')
 
   const all = useMemo(() => (t.rows ? applyFilters(t.rows, filters) : []), [t.rows, filters])
-  const horizons = useMemo(() => [...new Set(all.map((r) => String(r.horizon_label)))].sort(), [all])
-  const rows = useMemo(() => (horizon === 'ALL' ? all : all.filter((r) => String(r.horizon_label) === horizon)), [all, horizon])
+  const horizons = useMemo(() => [...new Set(all.map((r) => String(r.horizon_end)))].sort(), [all])
+  const horizon = horizons.includes(picked) ? picked : (horizons[0] ?? '')
+  const rows = useMemo(() => all.filter((r) => String(r.horizon_end) === horizon), [all, horizon])
 
   if (t.error) return <ErrorNote message={t.error} />
   if (t.loading || !t.rows) return <Skeleton rows={5} />
@@ -54,11 +57,10 @@ export function Requirements() {
         title="Requirement forecast"
         sub={meta?.formula ?? 'Gross = forecast + project requirements (planned maintenance counted once). Net = gross + safety stock - stock - open PO due, floored at zero.'}
         right={
-          <select className="ctl" aria-label="Horizon" value={horizon} onChange={(e) => setHorizon(e.target.value)}>
-            <option value="ALL">All horizons</option>
-            {horizons.map((h) => (
+          <select className="ctl" aria-label="Horizon" value={horizon} onChange={(e) => setPicked(e.target.value)}>
+            {horizons.map((h, i) => (
               <option key={h} value={h}>
-                {h}
+                {HORIZON_NAMES[i] ?? h}
               </option>
             ))}
           </select>
@@ -76,7 +78,7 @@ export function Requirements() {
         <div className="p-4 pb-0">
           <SectionTitle
             title="Requirement by material and horizon"
-            sub="Horizons: 31 Mar 2026, 30 Jun 2026 and 31 Dec 2026. Quantities stay per unit of measure; values are in INR."
+            sub="Horizons: 3 months (to 31 Mar 2026), 6 months (to 30 Jun 2026) and 1 year (to 31 Dec 2026). Quantities stay per unit of measure; values are in INR."
             right={<Badge tone="info">Prediction</Badge>}
           />
         </div>
