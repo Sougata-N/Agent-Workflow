@@ -114,3 +114,10 @@ def test_area7_overdue_pr_alerts_exclude_prs_that_have_a_po():
         if r[ti] == "OVERDUE_PR":
             pr_no = r[di].split()[1]
             assert (pr_no, by_pr[pr_no][pc.index("pr_item")]) not in ordered
+
+
+def test_next_refresh_is_after_last_refresh():
+    import datetime as dt
+    r = json.load(open(os.path.join(D, "manifest.json")))["refresh"]
+    last = dt.datetime.fromisoformat(r["lastRefresh"].replace("Z", "+00:00"))
+    assert dt.datetime.fromisoformat(r["nextRefresh"]) > last

@@ -1,6 +1,6 @@
 {
  "version": 7,
- "generatedAt": "2026-12-15T09:51:06Z",
+ "generatedAt": "2026-12-15T10:11:24Z",
  "asOfDate": "2025-12-31",
  "plant": "HZL_DEMO_01",
  "materialTypes": [
@@ -11,8 +11,8 @@
  "disclaimer": "Simulated POC data from a Neon demo database. PR, mail, push notifications and the HZL environment: Simulated - not connected. Assumptions marked * are for HZL to confirm.",
  "refresh": {
   "schedule": "daily 06:00 IST (assumed*, HZL to confirm)",
-  "lastRefresh": "2026-12-15T09:51:06Z",
-  "nextRefresh": "2026-12-14T06:00:00+05:30",
+  "lastRefresh": "2026-12-15T10:11:24Z",
+  "nextRefresh": "2026-12-16T06:00:00+05:30",
   "mode": "Simulated - scheduler not connected"
  },
  "source": {
