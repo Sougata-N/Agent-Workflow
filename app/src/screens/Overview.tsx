@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
-import { applyFilters, groupSum, inTotals, sum, turnover, weightedDoh } from '../data/selectors'
+import { applyFilters, groupSum, inTotals, sum, turnover } from '../data/selectors'
 import { Card, Note, SectionTitle, Skeleton, Tile, ErrorNote, Badge } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { inrFull, inrShort, num } from '../data/format'
@@ -17,7 +17,6 @@ export function Overview() {
   const rows = useMemo(() => (mats.rows ? applyFilters(inTotals(mats.rows), filters) : []), [mats.rows, filters])
 
   const value = sum(rows, 'inventory_value_inr')
-  const doh = weightedDoh(rows)
   const excess = sum(rows, 'excess_value_inr')
 
   // Turnover: trailing-12-month issue value / inventory value, both at the as-of date.
@@ -26,6 +25,9 @@ export function Overview() {
     [rows],
   )
   const turns = turnover(annualConsumptionValue, value)
+  // Plant days on hand: closing inventory / trailing-12-month consumption x 365 (same basis as the KPI page).
+  // A per-item value-weighted average is skewed by slow items with no demand (one shows 138,254 days).
+  const doh = turns ? 365 / turns : null
 
   const statusRows = useMemo(() => (status.rows ? applyFilters(status.rows, filters) : []), [status.rows, filters])
   const byStatus = useMemo(() => {
@@ -66,10 +68,10 @@ export function Overview() {
           tone={turns !== null && turns >= 1 ? 'good' : 'warn'}
         />
         <Tile
-          label="Days on hand (value-weighted)"
+          label="Days on hand"
           value={doh === null ? '--' : num(doh, 1)}
           unit="days"
-          sub="Weighted by inventory value, never averaged"
+          sub="Closing inventory ÷ trailing 12m consumption × 365"
           tone={doh !== null && doh > 180 ? 'bad' : 'neutral'}
         />
         <Tile label="Excess value (overstock items)" value={inrShort(excess)} title={inrFull(excess)} sub="Above max, overstock items only" tone="warn" />

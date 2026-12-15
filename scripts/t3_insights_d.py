@@ -36,6 +36,8 @@ def area7(m, pr_advice, pred_sm_nm, qa_finding_a=None):
                 "PO %s promised %s, overdue %d days" % (r.po_number, r.promised_delivery_date, -int(r.days_to_promised)))
     # overdue PRs (approved, not yet converted, request old)
     opr = prs[(prs.status.isin(["OPEN", "APPROVED"])) & (prs.required_date < ASOF)]
+    ordered = set(zip(L("pos").pr_number, L("pos").pr_item))   # a PR already converted to a PO is not overdue
+    opr = opr[[k not in ordered for k in zip(opr.pr_number, opr.pr_item)]]
     for r in opr.itertuples():
         add(r.material_id, "OVERDUE_PR", "Medium", "Buyer", "Progress PR to PO", "Rule",
             "PR %s required %s is past due" % (r.pr_number, r.required_date))

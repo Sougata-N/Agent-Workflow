@@ -105,7 +105,10 @@ def update_docs():
     man["version"] = 7
     man["generatedAt"] = dt.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
     man["refresh"]["lastRefresh"] = man["generatedAt"]
-    man["refresh"]["nextRefresh"] = "2026-12-14T06:00:00+05:30"
+    _ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    _gen = dt.datetime.fromisoformat(man["generatedAt"].replace("Z", "+00:00")).astimezone(_ist)
+    _next = _gen.replace(hour=6, minute=0, second=0, microsecond=0)
+    man["refresh"]["nextRefresh"] = (_next if _next > _gen else _next + dt.timedelta(days=1)).isoformat()   # next 06:00 IST after this build
     # keep existing T1/T2 files; (re)write the insight entries with fresh row counts
     man["files"] = [ff for ff in man["files"] if ff["file"][:-5] not in INSIGHT_ORDER]
     for n in INSIGHT_ORDER:
