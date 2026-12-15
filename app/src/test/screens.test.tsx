@@ -7,7 +7,8 @@ import { AppProvider } from '../app/state'
 import App from '../App'
 import { NAV } from '../screens/registry'
 
-const DATA = resolve(__dirname, '../../public/data')
+// Published data lives at the repository root (vite publicDir is '../public').
+const DATA = resolve(__dirname, '../../../public/data')
 
 // jsdom has no canvas, so the ECharts canvas renderer cannot run here.
 // The chart wrapper is replaced by its accessible label; chart rendering is

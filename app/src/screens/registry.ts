@@ -1,27 +1,43 @@
 export interface NavItem {
   id: string
   label: string
+  /** Sidebar chapter. The chapters follow the SOW modules A to D. */
+  group: string
 }
 
+const START = 'Start here'
+const A = '1. Where inventory stands'
+const B = '2. What will be needed'
+const C = '3. What to order and when'
+const D = '4. What it is worth'
+const REF = 'Proof and reference'
+
 export const NAV: NavItem[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'visibility', label: 'Visibility' },
-  { id: 'mtd-ytd', label: 'MTD / YTD' },
-  { id: 'stock-status', label: 'Stock status' },
-  { id: 'idle', label: 'SM / NM / Obsolete' },
-  { id: 'forecast', label: 'Demand forecast' },
-  { id: 'requirements', label: 'Requirements' },
-  { id: 'inventory-forecast', label: 'Inventory forecast' },
-  { id: 'pr', label: 'PR advice & workflow' },
-  { id: 'criticality', label: 'Criticality' },
-  { id: 'alerts', label: 'Alerts' },
-  { id: 'planning', label: 'MRP, ROP & duplicates' },
-  { id: 'value', label: 'Savings & opportunity' },
-  { id: 'budget', label: 'Budget vs actual' },
-  { id: 'kpis', label: 'KPIs' },
-  { id: 'variable-pay', label: 'Variable pay' },
-  { id: 'poc', label: 'POC results' },
-  { id: 'notifications', label: 'Notifications' },
-  { id: 'milestones', label: 'Milestones' },
-  { id: 'reports', label: 'Reports' },
+  { id: 'summary', label: 'Executive summary', group: START },
+  { id: 'sow', label: 'SOW coverage', group: START },
+  { id: 'overview', label: 'Inventory at a glance', group: A },
+  { id: 'visibility', label: 'Stock by warehouse', group: A },
+  { id: 'stock-status', label: 'Stock health', group: A },
+  { id: 'idle', label: 'Slow, non-moving and obsolete', group: A },
+  { id: 'mtd-ytd', label: 'Consumption, month and year', group: A },
+  { id: 'alerts', label: 'Alerts', group: A },
+  { id: 'forecast', label: 'Demand forecast', group: B },
+  { id: 'requirements', label: 'Requirements, 3 / 6 / 12 months', group: B },
+  { id: 'inventory-forecast', label: 'Inventory forecast', group: B },
+  { id: 'pr', label: 'Purchase advice', group: C },
+  { id: 'criticality', label: 'Criticality', group: C },
+  { id: 'planning', label: 'Planning parameters', group: C },
+  { id: 'notifications', label: 'Notifications', group: C },
+  { id: 'value', label: 'Savings and opportunity', group: D },
+  { id: 'budget', label: 'Budget vs actual', group: D },
+  { id: 'kpis', label: 'KPIs', group: D },
+  { id: 'poc', label: 'POC results', group: REF },
+  { id: 'milestones', label: 'Milestones', group: REF },
+  { id: 'variable-pay', label: 'Incentive example', group: REF },
+  { id: 'reports', label: 'Reports', group: REF },
 ]
+
+/** Story pages that are not filtered by the global filter bar. */
+export const NO_FILTER = new Set(['summary', 'sow'])
+
+export const navLabel = (id: string): string => NAV.find((n) => n.id === id)?.label ?? id
