@@ -37,7 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="md:flex">
         <nav
           aria-label="Screens"
-          className="no-print border-b border-line bg-surface md:w-60 md:shrink-0 md:border-b-0 md:border-r md:sticky md:top-[var(--hdr-h)] md:h-[calc(100vh-var(--hdr-h))] md:overflow-y-auto"
+          className="no-print border-b border-line bg-surface md:w-60 md:shrink-0 md:border-b-0 md:border-r md:sticky md:top-[var(--hdr-h)] md:h-[calc(100vh-var(--hdr-h))] md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div className="px-2 py-2 flex gap-1 overflow-x-auto md:flex-col md:overflow-x-visible md:gap-0.5 md:py-3">
             {NAV.map((n) => (
