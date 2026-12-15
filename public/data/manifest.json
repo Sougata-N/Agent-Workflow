@@ -1,6 +1,6 @@
 {
  "version": 7,
- "generatedAt": "2026-12-13T07:27:34Z",
+ "generatedAt": "2026-12-15T09:51:06Z",
  "asOfDate": "2025-12-31",
  "plant": "HZL_DEMO_01",
  "materialTypes": [
@@ -11,7 +11,7 @@
  "disclaimer": "Simulated POC data from a Neon demo database. PR, mail, push notifications and the HZL environment: Simulated - not connected. Assumptions marked * are for HZL to confirm.",
  "refresh": {
   "schedule": "daily 06:00 IST (assumed*, HZL to confirm)",
-  "lastRefresh": "2026-12-13T07:27:34Z",
+  "lastRefresh": "2026-12-15T09:51:06Z",
   "nextRefresh": "2026-12-14T06:00:00+05:30",
   "mode": "Simulated - scheduler not connected"
  },
@@ -271,14 +271,9 @@
    "detail": "21 pairs"
   },
   {
-   "name": "T3: area10 pairs",
-   "ok": true,
-   "detail": "21 pairs"
-  },
-  {
    "name": "T3: area11 summary",
    "ok": true,
-   "detail": "227009047.09"
+   "detail": "4071131236.26"
   },
   {
    "name": "T3: area12 opp pct",
@@ -531,7 +526,7 @@
   {
    "file": "insight_pr_advice.json",
    "rows": 59,
-   "bytes": 12162,
+   "bytes": 12183,
    "source": "Derived from Neon data via Context Flow (T3 insights)"
   },
   {
@@ -542,8 +537,8 @@
   },
   {
    "file": "insight_alerts.json",
-   "rows": 1995,
-   "bytes": 312743,
+   "rows": 109,
+   "bytes": 18686,
    "source": "Derived from Neon data via Context Flow (T3 insights)"
   },
   {
@@ -566,8 +561,8 @@
   },
   {
    "file": "insight_savings.json",
-   "rows": 38,
-   "bytes": 3760,
+   "rows": 59,
+   "bytes": 5631,
    "source": "Derived from Neon data via Context Flow (T3 insights)"
   },
   {

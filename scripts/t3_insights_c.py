@@ -19,14 +19,16 @@ def area5(m, f):
         pom = po[po.material_id == mid]
         rop = float(r.reorder_point_qty or 0)
         stock = float(r.available_qty or 0)
+        position = stock + float(r.on_order_qty or 0)   # stock plus open POs; the order must not double-count them
         cum = sub.adjusted.cumsum().values
         days = sub.d.values
         pocum = np.array([pom[pom.pd <= d].open_qty.sum() for d in sub.d]) if len(pom) else np.zeros(len(sub))
         proj = stock + pocum - cum
         below = np.flatnonzero(proj < rop)
         hit_date = pd.Timestamp(days[below[0]]) if len(below) else None
-        at_or_below = stock <= rop
-        qty_to_max = max(0.0, float(r.max_stock_qty or 0) - stock)
+        at_or_below = position <= rop
+        # top up from where the position stands when the order is raised: now if already at/below ROP, else at ROP
+        qty_to_max = max(0.0, float(r.max_stock_qty or 0) - min(position, rop))
         moq = float(r.min_order_qty or 0); mult = float(r.order_multiple or 1) or 1
         rec_qty = max(qty_to_max, moq)
         if mult > 1:
