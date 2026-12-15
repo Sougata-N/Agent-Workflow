@@ -51,9 +51,9 @@ Quantity rows carry `uom` (EA, L, SET); quantities are never added across uoms. 
 | insight_stock_status.json | 35 | Area 2: items flagged understock, critical shortage, overstock or DOH over 180 days, each with its reason (rule-based). |
 | insight_sm_nm_obsolete.json | 3 | Area 3: SM, NM and obsolete item count and INR value at 2025-12-31 (rule-based idle bands). |
 | insight_predicted_sm_nm.json | 7 | Area 4: active items projected to become SM/NM (or obsolete) in 3, 6 and 12 months, with a risk score and reason, from the adjusted forecast. |
-| insight_pr_advice.json | 59 | Area 5: PR advice for active, non-overstock items |
+| insight_pr_advice.json | 57 | Area 5: PR advice for active, non-overstock items |
 | insight_criticality_score.json | 92 | Area 6: H/M/L overall criticality with a 0-1 score from material criticality, stockout risk, cover vs lead time and shutdown relevance. |
-| insight_alerts.json | 109 | Area 7: alert feed |
+| insight_alerts.json | 77 | Area 7: alert feed |
 | insight_mrp_eligibility.json | 97 | Area 8: MRP Eligible when used in at least 9 of the last 12 months and active, else Manual; with months used and a H2-vs-H1 2025 demand trend. |
 | insight_rop_review.json | 92 | Area 9: suggested ROP and safety stock vs current, flagged when they deviate by more than 10%, with the count of historical ROP changes. |
 | insight_duplicates.json | 21 | Area 10: candidate duplicate materials within a group matched on normalised description (case, word order and typos ignored) with a similarity score, flagged Needs review. |
@@ -374,7 +374,7 @@ Computed by script from the published data and the forecast; rules beat source f
 ### insight_pr_advice.json
 - Purpose: Area 5. Area 5: PR advice for active, non-overstock items - date stock plus pipeline reaches ROP, quantity to max (MOQ and multiple applied), 'Raise now' with days overdue at or below ROP, shutdown flag and PR type.
 - Grain: one row per advised material
-- Rows: 59
+- Rows: 57
 - Source tables: materials.json, forecast.json, pipeline_open_pos.json, requirement_forecast.json (Neon via Context Flow)
 - Caveats: Projected position = stock + open PO due by date - cumulative adjusted forecast. PR date = ROP hit date - (lead time mean + 1 sd). PR type proposed from material type/shutdown*.
 - Fields: `material_id` (string), `material_description` (string), `material_type` (string), `material_group` (string), `uom` (string), `criticality` (string), `available_qty` (number), `reorder_point_qty` (number), `max_stock_qty` (number), `min_order_qty` (number), `order_multiple` (number), `recommended_qty` (number), `rop_hit_date` (string), `pr_date` (string), `action` (string), `days_overdue` (number), `lead_time_mean_days` (number), `shutdown_material` (string), `pr_type` (string), `recommended_value_inr` (number)
@@ -390,7 +390,7 @@ Computed by script from the published data and the forecast; rules beat source f
 ### insight_alerts.json
 - Purpose: Area 7. Area 7: alert feed - over/understock, SM/NM, predicted SM/NM, PR timing, overdue PR and PO, each with severity, owner, action and Rule or Prediction basis.
 - Grain: one row per alert
-- Rows: 109
+- Rows: 77
 - Source tables: materials.json, pipeline_open_pos.json, prs.json, insight_pr_advice.json, insight_predicted_sm_nm.json (Neon via Context Flow)
 - Caveats: Rule-based and prediction-based alerts are separated by the basis column. Excess-on-order is covered by OVERSTOCK with open-PO detail.
 - Fields: `material_id` (string), `alert_type` (string), `severity` (string), `owner` (string), `action` (string), `basis` (string), `detail` (string), `material_description` (string), `material_type` (string)
