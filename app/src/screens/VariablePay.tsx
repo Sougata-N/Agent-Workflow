@@ -1,5 +1,5 @@
 import { useDoc } from '../data/useTable'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
 import { inrFull, inrShort, num, pct } from '../data/format'
 
 interface Pay {
@@ -48,9 +48,8 @@ export function VariablePay() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Variable pay (illustrative)"
-        sub={`Quarterly statement for ${p.quarter}. Paid only when both net operating months and slow-moving inventory fall. Net of the listed initiatives.`}
-        right={<Badge tone="warn">Illustrative only - not a payout instruction</Badge>}
+        title="Incentive example"
+        sub={`A worked example of the SOW slabs for ${p.quarter}. Paid only when both net operating months and slow-moving inventory fall. Net of the listed initiatives.`}
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">

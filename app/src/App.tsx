@@ -1,5 +1,7 @@
 import { useApp } from './app/state'
 import { Shell } from './components/Shell'
+import { Summary } from './screens/Summary'
+import { SowCoverage } from './screens/SowCoverage'
 import { Overview } from './screens/Overview'
 import { Visibility } from './screens/Visibility'
 import { MtdYtd } from './screens/MtdYtd'
@@ -22,6 +24,8 @@ import { Milestones } from './screens/Milestones'
 import { Reports } from './screens/Reports'
 
 const SCREENS: Record<string, () => React.ReactElement> = {
+  summary: Summary,
+  sow: SowCoverage,
   overview: Overview,
   visibility: Visibility,
   'mtd-ytd': MtdYtd,
@@ -46,7 +50,7 @@ const SCREENS: Record<string, () => React.ReactElement> = {
 
 export default function App() {
   const { route } = useApp()
-  const Screen = SCREENS[route] ?? Overview
+  const Screen = SCREENS[route] ?? Summary
   return (
     <Shell>
       <Screen />

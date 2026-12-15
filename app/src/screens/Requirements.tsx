@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, sum } from '../data/selectors'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, num, qty } from '../data/format'
+import { label } from '../data/labels'
 
 export function Requirements() {
   const { filters } = useApp()
@@ -23,11 +24,11 @@ export function Requirements() {
   const cols: Col[] = [
     { key: 'material_id', label: 'Material' },
     { key: 'material_type', label: 'Type' },
-    { key: 'material_group', label: 'Group' },
+    { key: 'material_group', label: 'Group', format: label },
     { key: 'uom', label: 'UoM' },
-    { key: 'rule_class', label: 'Class' },
-    { key: 'demand_type', label: 'Demand type' },
-    { key: 'method', label: 'Method' },
+    { key: 'rule_class', label: 'Class', format: label },
+    { key: 'demand_type', label: 'Demand type', format: label },
+    { key: 'method', label: 'Method', format: label },
     { key: 'horizon_label', label: 'Horizon' },
     { key: 'forecast_adjusted_qty', label: 'Forecast (adj.)', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
     { key: 'project_qty', label: 'Project reqs', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
@@ -51,8 +52,8 @@ export function Requirements() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Requirement forecast"
-        sub={meta?.formula ?? 'Gross = forecast + project requirements (planned maintenance counted once). Net = gross + safety stock - stock - open PO due, floored at zero.'}
+        title="Requirements, 3 / 6 / 12 months"
+        sub="How much must be bought to cover the next 3, 6 and 12 months?"
         right={
           <select className="ctl" aria-label="Horizon" value={horizon} onChange={(e) => setHorizon(e.target.value)}>
             <option value="ALL">All horizons</option>
@@ -64,6 +65,7 @@ export function Requirements() {
           </select>
         }
       />
+      <Details>{meta?.formula ?? 'Gross = forecast + project requirements (planned maintenance counted once). Net = gross + safety stock - stock - open PO due, floored at zero.'}</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Lines" value={String(rows.length)} sub={`${withNeed.length} with a net requirement`} />

@@ -13,7 +13,7 @@ function parseHash(): { route: string; filters: Filters } {
     const v = p.get(k)
     if (v) filters[k] = v
   }
-  return { route: path || 'overview', filters }
+  return { route: path || 'summary', filters }
 }
 
 function writeHash(route: string, filters: Filters) {

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, groupCount } from '../data/selectors'
-import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { num } from '../data/format'
@@ -39,8 +39,9 @@ export function Criticality() {
     <div className="space-y-6">
       <SectionTitle
         title="Criticality"
-        sub="High, Medium or Low with a composite score from material and equipment criticality, stockout risk, cover against lead time, and shutdown relevance."
+        sub="Which spares matter most to operations?"
       />
+      <Details>High, Medium or Low with a composite score from material and equipment criticality, stockout risk, cover against lead time, and shutdown relevance.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="High" value={String(lvl('High'))} unit="materials" tone="bad" />

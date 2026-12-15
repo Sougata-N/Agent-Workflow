@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters } from '../data/selectors'
-import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Badge } from '../components/ui'
+import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { fiscalHalf, fiscalYear, inrFull, inrShort, qty } from '../data/format'
@@ -76,16 +76,16 @@ export function MtdYtd() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Month to date and year to date"
-        sub={`Net consumption (261 issues less 262 returns) for the current month ${month} and fiscal year ${fy} (Apr-Mar). Quantities are shown per unit of measure* and never added across units.`}
-        right={<Badge tone="warn">UoM split assumed* - HZL to confirm reporting unit</Badge>}
+        title="Consumption, month and year"
+        sub={`What was consumed in ${month} and in ${fy}?`}
       />
+      <Details>Net consumption is issues less returns. Quantities are shown per unit of measure and never added across units.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Fiscal year" value={fy} sub={`Half: ${fiscalHalf(asOf)}`} />
-        <Tile label="Units of measure in play" value={String(uoms.length)} sub={uoms.join(', ') || '--'} />
+        <Tile label="Units of measure" value={String(uoms.length)} sub={uoms.join(', ') || '--'} />
         <Tile label="FYTD consumption value" value={inrShort(valueYtd)} title={inrFull(valueYtd)} sub="Net qty × unit cost" />
-        <Tile label="Consumption lines" value={String(rows.length)} sub="Daily rows after filters" />
+        <Tile label="Reporting month" value={month} sub="Month to date" />
       </div>
 
       <Card>

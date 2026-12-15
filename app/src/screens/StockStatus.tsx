@@ -2,10 +2,11 @@ import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, sum } from '../data/selectors'
-import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, num, qty } from '../data/format'
 import type { Row } from '../data/types'
+import { label } from '../data/labels'
 
 const tones: Record<string, 'bad' | 'warn' | 'good' | undefined> = {
   CRITICAL_SHORTAGE: 'bad',
@@ -29,8 +30,8 @@ export function StockStatus() {
     { key: 'material_id', label: 'Material' },
     { key: 'material_description', label: 'Description' },
     { key: 'material_type', label: 'Type' },
-    { key: 'material_group', label: 'Group' },
-    { key: 'criticality', label: 'Criticality' },
+    { key: 'material_group', label: 'Group', format: label },
+    { key: 'criticality', label: 'Criticality', format: label },
     { key: 'uom', label: 'UoM' },
     { key: 'available_qty', label: 'Available', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
     { key: 'safety_stock_qty', label: 'Safety stock', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
@@ -38,8 +39,8 @@ export function StockStatus() {
     { key: 'max_stock_qty', label: 'Max', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
     { key: 'days_on_hand', label: 'DOH (days)', align: 'right', format: (v) => num(Number(v ?? 0), 1), tone: (v) => (Number(v ?? 0) > 180 ? 'bad' : undefined) },
     { key: 'inventory_value_inr', label: 'Value', align: 'right', format: (v) => inrShort(Number(v ?? 0)), title: (v) => inrFull(Number(v ?? 0)) },
-    { key: 'status', label: 'Status', tone: (v) => tones[String(v)] },
-    { key: 'rule_class', label: 'Movement class' },
+    { key: 'status', label: 'Status', format: label, tone: (v) => tones[String(v)] },
+    { key: 'rule_class', label: 'Movement class', format: label },
     { key: 'reason', label: 'Why' },
   ]
 
@@ -48,9 +49,10 @@ export function StockStatus() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Stock status"
-        sub="Rule-based at the as-of date. Overstock is available above 1.5× max; excess is the amount above max, counted on overstock items only. Rules beat flags - mismatches are reported in the manifest."
+        title="Stock health"
+        sub="Which spares are short, and which are overstocked?"
       />
+      <Details>Overstock: available above 1.5× max. Excess: the amount above max, on overstock items only. Understock and critical shortage: below safety stock, split as flagged in the source system.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Critical shortage" value={String(by('CRITICAL_SHORTAGE').length)} unit="materials" sub={inrShort(value(by('CRITICAL_SHORTAGE')))} tone="bad" />
@@ -66,7 +68,7 @@ export function StockStatus() {
         <DataTable cols={cols} rows={rows} csvName="stock_status" />
       </Card>
 
-      <Note>Status rules: understock and critical shortage are both below safety stock, and the split between them is taken from the source system's flag (not calculated here; HZL to confirm the rule); overstock is above 1.5× max.</Note>
+      <Note>Understock and critical shortage: below safety stock, split as flagged in the source system. Overstock: above 1.5× max.</Note>
     </div>
   )
 }

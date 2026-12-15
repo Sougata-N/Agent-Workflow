@@ -103,6 +103,15 @@ function inrShortSafe(v: number) {
   return `${s}₹${a.toFixed(0)}`
 }
 
+export function Details({ children, summary = 'How this is calculated' }: { children: ReactNode; summary?: string }) {
+  return (
+    <details className="text-xs text-muted -mt-3 no-print">
+      <summary className="cursor-pointer select-none text-faint hover:text-fg">{summary}</summary>
+      <div className="mt-2 max-w-3xl space-y-1">{children}</div>
+    </details>
+  )
+}
+
 export function Note({ children }: { children: ReactNode }) {
   return <p className="text-xs text-faint mt-2">{children}</p>
 }

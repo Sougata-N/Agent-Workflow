@@ -2,11 +2,12 @@ import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable, useDoc } from '../data/useTable'
 import { applyFilters, inTotals, sum } from '../data/selectors'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, num, pct } from '../data/format'
 import type { Row } from '../data/types'
+import { label } from '../data/labels'
 
 interface SmNmDoc {
   rows: unknown[][]
@@ -58,11 +59,11 @@ export function Idle() {
     { key: 'material_id', label: 'Material' },
     { key: 'material_description', label: 'Description' },
     { key: 'material_type', label: 'Type' },
-    { key: 'material_group', label: 'Group' },
+    { key: 'material_group', label: 'Group', format: label },
     { key: 'uom', label: 'UoM' },
     { key: 'idle_days', label: 'Idle days', align: 'right', format: (v) => num(Number(v ?? 0), 0), tone: (v) => (Number(v ?? 0) > 365 ? 'bad' : Number(v ?? 0) > 90 ? 'warn' : undefined) },
-    { key: 'rule_class', label: 'Class (rule)' },
-    { key: 'flag_class', label: 'Class (flag)' },
+    { key: 'rule_class', label: 'Class', format: label },
+    { key: 'flag_class', label: 'Class in source', format: label },
     { key: 'class_mismatch', label: 'Mismatch', format: (v) => (v ? 'Yes' : 'No'), tone: (v) => (v ? 'warn' : undefined) },
     { key: 'last_issue_261_date', label: 'Last issue' },
     { key: 'inventory_value_inr', label: 'Value', align: 'right', format: (v) => inrShort(Number(v ?? 0)), title: (v) => inrFull(Number(v ?? 0)) },
@@ -74,8 +75,8 @@ export function Idle() {
     { key: 'horizon', label: 'Horizon' },
     { key: 'horizon_end', label: 'Horizon end' },
     { key: 'projected_idle_days', label: 'Projected idle days', align: 'right', format: (v) => num(Number(v ?? 0), 0) },
-    { key: 'predicted_class', label: 'Predicted class', tone: () => 'warn' },
-    { key: 'demand_type', label: 'Demand type' },
+    { key: 'predicted_class', label: 'Predicted class', format: label, tone: () => 'warn' },
+    { key: 'demand_type', label: 'Demand type', format: label },
     { key: 'risk_score', label: 'Risk score', align: 'right', format: (v) => num(Number(v ?? 0), 2) },
     { key: 'risk_level', label: 'Risk', tone: (v) => (String(v) === 'High' ? 'bad' : String(v) === 'Medium' ? 'warn' : undefined) },
     { key: 'inventory_value_inr', label: 'Value', align: 'right', format: (v) => inrShort(Number(v ?? 0)), title: (v) => inrFull(Number(v ?? 0)) },
@@ -87,23 +88,22 @@ export function Idle() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Slow moving, non moving and obsolete"
-        sub="Idle bands from the last 261 issue: Active 0-90, SM 91-180, NM 181-365, Obsolete over 365 days*. Rules win over source flags; mismatches are shown."
+        title="Slow, non-moving and obsolete"
+        sub="Which spares are tying up money without being used?"
       />
+      <Details>Days since the last issue: active 0-90, slow-moving 91-180, non-moving 181-365, obsolete over 365.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Slow moving (91-180 d)" value={inrShort(get('SM').value)} title={inrFull(get('SM').value)} sub={`${get('SM').materials} materials`} tone="warn" />
         <Tile label="Non moving (181-365 d)" value={inrShort(get('NM').value)} title={inrFull(get('NM').value)} sub={`${get('NM').materials} materials`} tone="warn" />
-        <Tile label="Obsolete (over 365 d)*" value={inrShort(get(OBSOLETE).value)} title={inrFull(get(OBSOLETE).value)} sub={`${get(OBSOLETE).materials} materials`} tone="bad" />
+        <Tile label="Obsolete (over 365 d)" value={inrShort(get(OBSOLETE).value)} title={inrFull(get(OBSOLETE).value)} sub={`${get(OBSOLETE).materials} materials`} tone="bad" />
         <Tile label="Idle share of inventory" value={pct(totalValue ? (idleValue / totalValue) * 100 : 0)} sub={`${inrShort(idleValue)} of ${inrShort(totalValue)}`} />
       </div>
-      <Note>* Assumed threshold (over 365 days since the last 261 issue), HZL to confirm. Simulated data, not connected to a live source.</Note>
 
       <Card>
         <SectionTitle
-          title="Obsolescence conversion by fiscal year*"
+          title="Obsolescence conversion by fiscal year"
           sub={smnm.data?.conversion_basis ?? 'Newly obsolete value per fiscal year (Apr-Mar).'}
-          right={<Badge tone="warn">Assumed* - HZL to confirm</Badge>}
         />
         {conv.length === 0 ? (
           <Note>No conversion history published.</Note>

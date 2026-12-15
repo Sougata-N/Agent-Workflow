@@ -1,7 +1,8 @@
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { useApp } from '../app/state'
 import { dateStr, dateTimeStr } from '../data/format'
-import { NAV } from '../screens/registry'
+import { NAV, NO_FILTER } from '../screens/registry'
 import { FilterBar } from './FilterBar'
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -14,7 +15,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="min-w-0">
             <h1 className="text-base font-semibold text-fg truncate">HZL AI inventory control</h1>
             <p className="text-xs text-muted truncate">
-              Plant HZL_DEMO_01 · ZSPR / ZSPN · Neon neondb.public via Context Flow
+              Stores and spares (ZSPR / ZSPN) · Plant HZL_DEMO_01 · Proof of concept on synthetic data
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs">
@@ -40,9 +41,12 @@ export function Shell({ children }: { children: ReactNode }) {
           className="no-print border-b border-line bg-surface md:w-60 md:shrink-0 md:border-b-0 md:border-r md:sticky md:top-[var(--hdr-h)] md:h-[calc(100vh-var(--hdr-h))] md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div className="px-2 py-2 flex gap-1 overflow-x-auto md:flex-col md:overflow-x-visible md:gap-0.5 md:py-3">
-            {NAV.map((n) => (
+            {NAV.map((n, i) => (
+              <Fragment key={n.id}>
+              {(i === 0 || NAV[i - 1].group !== n.group) && (
+                <div className="hidden md:block px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-faint">{n.group}</div>
+              )}
               <button
-                key={n.id}
                 onClick={() => go(n.id)}
                 aria-current={route === n.id ? 'page' : undefined}
                 className={`px-3 py-2 text-sm text-left whitespace-nowrap rounded-md border-b-2 md:border-b-0 md:border-l-2 md:rounded-l-none transition ${
@@ -53,12 +57,13 @@ export function Shell({ children }: { children: ReactNode }) {
               >
                 {n.label}
               </button>
+              </Fragment>
             ))}
           </div>
         </nav>
 
         <div className="min-w-0 flex-1">
-          <FilterBar />
+          {!NO_FILTER.has(route) && <FilterBar />}
 
           <main className="mx-auto max-w-[1280px] px-4 py-6">
         <div className="sm:hidden mb-4 text-xs text-muted card p-3">
@@ -71,9 +76,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
           <footer className="border-t border-line bg-surface">
         <div className="mx-auto max-w-[1280px] px-4 py-4 text-xs text-faint space-y-1">
-          <p>{manifest?.dataLabel}</p>
-          <p>{manifest?.disclaimer}</p>
-          <p>Variance = Plan - PO (positive means under plan). Refresh schedule: {manifest?.refresh.schedule}.</p>
+          <p>Proof of concept on synthetic data · * assumed value · Source: Neon neondb.public via Context Flow</p>
         </div>
           </footer>
         </div>

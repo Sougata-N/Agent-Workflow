@@ -6,6 +6,7 @@ import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../c
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, num, pct, qty } from '../data/format'
+import { label } from '../data/labels'
 
 interface SaveSummary {
   baseline_order_to_max_value_inr: number
@@ -63,8 +64,8 @@ export function Value() {
     { key: 'material_id', label: 'Material' },
     { key: 'material_description', label: 'Description' },
     { key: 'material_type', label: 'Type' },
-    { key: 'material_group', label: 'Group' },
-    { key: 'category', label: 'Category', tone: () => 'warn' },
+    { key: 'material_group', label: 'Group', format: label },
+    { key: 'category', label: 'Category', format: label, tone: () => 'warn' },
     { key: 'opportunity_value_inr', label: 'Opportunity', align: 'right', format: (v) => inrShort(Number(v ?? 0)), title: (v) => inrFull(Number(v ?? 0)) },
   ]
 
@@ -75,10 +76,10 @@ export function Value() {
       <SectionTitle title="Savings and opportunity" sub="What the advised ordering saves, and how much working capital sits in excess and idle stock." />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Order value saving" value={inrShort(ss?.order_value_saving_inr ?? 0)} title={inrFull(ss?.order_value_saving_inr ?? 0)} sub="Current order-to-max vs advised quantity" tone="good" />
+        <Tile label="Order value saving" value={inrShort(ss?.order_value_saving_inr ?? 0)} title={inrFull(ss?.order_value_saving_inr ?? 0)} sub="Ordering to the advice, not to maximum" tone="good" />
         <Tile label="Annual holding saving" value={inrShort(ss?.annual_holding_saving_inr ?? 0)} title={inrFull(ss?.annual_holding_saving_inr ?? 0)} sub={`At ${pct((ss?.holding_rate ?? 0.08) * 100, 0)} holding cost per year`} tone="good" />
         <Tile label="PR count reduction" value={String(ss?.pr_count_reduction ?? 0)} sub={`${ss?.baseline_pr_count ?? 0} baseline → ${ss?.advised_pr_count ?? 0} advised`} tone="good" />
-        <Tile label="Opportunity (filtered)" value={inrShort(oppTotal)} title={inrFull(oppTotal)} sub={`${oppRows.length} materials, each counted once`} tone="warn" />
+        <Tile label="Reduction opportunity" value={inrShort(oppTotal)} title={inrFull(oppTotal)} sub={`${oppRows.length} materials, each counted once`} tone="warn" />
       </div>
 
       <Card>
@@ -118,7 +119,7 @@ export function Value() {
             series: [{ type: 'bar', barMaxWidth: 48, data: Object.values(wc) }],
           }}
         />
-        <Note>Working capital release phasing is assumed* and is for HZL to confirm. These are the all-material published figures, not filtered.</Note>
+        <Note>Release is phased 30%, 60% and 100% over 3, 6 and 12 months. All-material figures, not filtered.</Note>
       </Card>
 
       <Card>
@@ -128,7 +129,7 @@ export function Value() {
           height={240}
           option={{
             tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrFull(v) },
-            xAxis: { type: 'category', data: byCat.map((b) => b.key) },
+            xAxis: { type: 'category', data: byCat.map((b) => label(b.key)) },
             yAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
             series: [{ type: 'bar', barMaxWidth: 60, data: byCat.map((b) => b.value) }],
           }}

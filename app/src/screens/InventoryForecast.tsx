@@ -1,5 +1,5 @@
 import { useDoc } from '../data/useTable'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, pct } from '../data/format'
@@ -46,9 +46,10 @@ export function InventoryForecast() {
     <div className="space-y-6">
       <SectionTitle
         title="Inventory forecast"
-        sub="Projected month-end inventory value for the next three month ends: opening plus receipts less forecast consumption, floored at zero."
+        sub="Where will inventory value stand at the next three month ends?"
         right={<Badge tone="info">Prediction</Badge>}
       />
+      <Details>Projected month-end inventory value for the next three month ends: opening plus receipts less forecast consumption, floored at zero.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
         {rows.map((r) => (

@@ -2,10 +2,20 @@ import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, groupSum, inTotals, sum, turnover } from '../data/selectors'
-import { Card, Note, SectionTitle, Skeleton, Tile, ErrorNote, Badge } from '../components/ui'
+import { Card, Note, SectionTitle, Skeleton, Tile, ErrorNote, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { inrFull, inrShort, num } from '../data/format'
 import type { Row } from '../data/types'
+import { label } from '../data/labels'
+
+// Stock health colours: green is healthy, red is a shortage, amber and violet are money tied up.
+const STATUS_COLOR: Record<string, string> = {
+  HEALTHY: '#2f9e6e',
+  CRITICAL_SHORTAGE: '#c8372d',
+  UNDERSTOCK: '#e08a1e',
+  OVERSTOCK: '#3a6fd8',
+  DOH_OVER_180: '#8a63d2',
+}
 
 export function Overview() {
   const { filters, go } = useApp()
@@ -54,9 +64,10 @@ export function Overview() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Overview"
-        sub="Inventory position, turnover and movement mix for plant HZL_DEMO_01 (ZSPR/ZSPN). Tiles follow the filters above."
+        title="Inventory at a glance"
+        sub="How much inventory is held, how fast it turns, and where it sits."
       />
+      <Details>Turnover: trailing 12-month consumption value ÷ inventory value. Days on hand: 365 ÷ turnover. Excess: stock above max on overstock items. Tiles follow the filters.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Gross inventory value" value={inrShort(value)} title={inrFull(value)} sub={`${rows.length} materials in totals`} />
@@ -64,22 +75,22 @@ export function Overview() {
           label="Inventory turnover"
           value={turns === null ? '--' : num(turns, 2)}
           unit="x / yr"
-          sub="Trailing 12m issue value ÷ inventory value"
+          sub="Times inventory is used up in a year"
           tone={turns !== null && turns >= 1 ? 'good' : 'warn'}
         />
         <Tile
           label="Days on hand"
           value={doh === null ? '--' : num(doh, 1)}
           unit="days"
-          sub="Closing inventory ÷ trailing 12m consumption × 365"
+          sub="How long current stock would last"
           tone={doh !== null && doh > 180 ? 'bad' : 'neutral'}
         />
-        <Tile label="Excess value (overstock items)" value={inrShort(excess)} title={inrFull(excess)} sub="Above max, overstock items only" tone="warn" />
+        <Tile label="Excess stock" value={inrShort(excess)} title={inrFull(excess)} sub="Held above the maximum level" tone="warn" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <SectionTitle title="Inventory value by movement class" sub="Idle bands: Active 0-90, SM 91-180, NM 181-365, Obsolete >365 days. Rules, not flags." />
+          <SectionTitle title="Inventory value by movement class" sub="Value held in active, slow-moving, non-moving and obsolete spares." />
           <Chart
             ariaLabel="Inventory value by movement class"
             height={280}
@@ -88,16 +99,15 @@ export function Overview() {
                 trigger: 'axis',
                 valueFormatter: (v: number) => inrFull(v),
               },
-              xAxis: { type: 'category', data: byClass.map((d) => d.key) },
+              xAxis: { type: 'category', data: byClass.map((d) => label(d.key)) },
               yAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
               series: [{ type: 'bar', data: byClass.map((d) => d.value), barMaxWidth: 48 }],
             }}
           />
-          <Note>Click “SM / NM / Obsolete” for the detail behind these bars.</Note>
-        </Card>
+                  </Card>
 
         <Card>
-          <SectionTitle title="Stock status mix" sub="Rule-based at the as-of date: understock, critical shortage, overstock, healthy." />
+          <SectionTitle title="Stock health" sub="Share of inventory value by stock health." />
           <Chart
             ariaLabel="Inventory value by stock status"
             height={280}
@@ -110,21 +120,24 @@ export function Overview() {
                   radius: ['46%', '70%'],
                   itemStyle: { borderWidth: 2, borderColor: 'transparent' },
                   label: { formatter: '{b}' },
-                  data: byStatus.map(([k, v]) => ({ name: k, value: v })),
+                  data: [
+                    { name: 'Healthy', value: Math.max(0, value - byStatus.reduce((a, [, v]) => a + v, 0)), itemStyle: { color: STATUS_COLOR.HEALTHY } },
+                    ...byStatus.map(([k, v]) => ({ name: label(k), value: v, itemStyle: { color: STATUS_COLOR[k] } })),
+                  ],
                 },
               ],
             }}
           />
           <Note>
             <button className="underline text-accent" onClick={() => go('stock-status')}>
-              Open stock status
+              Open stock health
             </button>
           </Note>
         </Card>
       </div>
 
       <Card>
-        <SectionTitle title="Gross inventory value, month end" sub="Published monthly series; the KPI 1 baseline is the lowest prior-FY month end." />
+        <SectionTitle title="Gross inventory value, month end" sub="Month-end inventory value since 2022." />
         <Chart
           ariaLabel="Gross inventory value by month"
           height={280}
@@ -135,14 +148,12 @@ export function Overview() {
             series: [{ type: 'line', smooth: true, showSymbol: false, areaStyle: { opacity: 0.08 }, data: kpiHistory.map((d) => d.value) }],
           }}
         />
-        <Note>Not filtered by warehouse or material: the published KPI series is a plant-level month-end series.</Note>
       </Card>
 
       <Card>
         <SectionTitle
-          title="Net consumption quantity by month, per unit of measure"
-          sub="Net = 261 issues minus 262 returns. Quantities are never added across units of measure."
-          right={<Badge tone="info">Quantities, per UoM</Badge>}
+          title="Consumption by month"
+          sub="Issues less returns, by unit of measure."
         />
         {cons.loading ? (
           <Skeleton rows={2} />
@@ -170,7 +181,7 @@ export function Overview() {
             tooltip: { trigger: 'axis', valueFormatter: (v: number) => inrFull(v) },
             grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
             xAxis: { type: 'value', axisLabel: { formatter: (v: number) => inrShort(v) } },
-            yAxis: { type: 'category', data: byGroup.map((d) => d.key).reverse() },
+            yAxis: { type: 'category', data: byGroup.map((d) => label(d.key)).reverse() },
             series: [{ type: 'bar', data: byGroup.map((d) => d.value).reverse(), barMaxWidth: 20 }],
           }}
         />
