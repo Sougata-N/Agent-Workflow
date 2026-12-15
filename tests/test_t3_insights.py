@@ -86,3 +86,31 @@ def test_area5_pr_advice_has_actions():
     ai = d["columns"].index("action")
     acts = {r[ai] for r in d["rows"]}
     assert acts <= {"Raise now", "Schedule"} and len(d["rows"]) > 0
+
+
+def test_area5_pr_advice_counts_stock_on_order():
+    """The advised quantity tops up from min(stock + open POs, reorder point), never from stock alone, so it cannot overshoot max by more than the MOQ and multiple."""
+    d = load("insight_pr_advice")
+    c = d["columns"]
+    mats = load("materials")
+    mi, oi = mats["columns"].index("material_id"), mats["columns"].index("on_order_qty")
+    on_order = {r[mi]: r[oi] for r in mats["rows"]}
+    for r in d["rows"]:
+        row = dict(zip(c, r))
+        position = row["available_qty"] + (on_order.get(row["material_id"]) or 0)
+        start = min(position, row["reorder_point_qty"])
+        assert start + row["recommended_qty"] <= row["max_stock_qty"] + row["min_order_qty"] + row["order_multiple"], row["material_id"]
+
+
+def test_area7_overdue_pr_alerts_exclude_prs_that_have_a_po():
+    pos = load("pos")
+    ordered = {(r[pos["columns"].index("pr_number")], r[pos["columns"].index("pr_item")]) for r in pos["rows"]}
+    a = load("insight_alerts")
+    ti, di = a["columns"].index("alert_type"), a["columns"].index("detail")
+    prs = load("prs")
+    pc = prs["columns"]
+    by_pr = {r[pc.index("pr_number")]: r for r in prs["rows"]}
+    for r in a["rows"]:
+        if r[ti] == "OVERDUE_PR":
+            pr_no = r[di].split()[1]
+            assert (pr_no, by_pr[pr_no][pc.index("pr_item")]) not in ordered
