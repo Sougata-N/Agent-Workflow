@@ -8,7 +8,6 @@ def area5(m, f):
     """PR advice for active, non-overstock items: date stock+pipeline hits ROP, qty to max (MOQ, multiple),
     'Raise now'+days overdue at/below ROP; shutdown and PR type."""
     f = f.copy(); f["d"] = pd.to_datetime(f.ds)
-    po = L("pipeline_open_pos").copy(); po["pd"] = pd.to_datetime(po.promised_delivery_date)
     rq = L("requirement_forecast")
     lt = rq[rq.horizon_end == "2026-12-31"].set_index("material_id")[["lead_time_mean_days", "lead_time_std_days", "pr_date", "first_shortage_date", "pr_timing_note"]]
     cand = m[(m.rule_class == "ACTIVE") & (m.status_rule != "OVERSTOCK") & m.in_totals]
@@ -16,14 +15,12 @@ def area5(m, f):
     for r in cand.itertuples():
         mid = r.material_id
         sub = f[f.material_id == mid].sort_values("d")
-        pom = po[po.material_id == mid]
         rop = float(r.reorder_point_qty or 0)
         stock = float(r.available_qty or 0)
         position = stock + float(r.on_order_qty or 0)   # stock plus open POs; the order must not double-count them
         cum = sub.adjusted.cumsum().values
         days = sub.d.values
-        pocum = np.array([pom[pom.pd <= d].open_qty.sum() for d in sub.d]) if len(pom) else np.zeros(len(sub))
-        proj = stock + pocum - cum
+        proj = position - cum   # reorder point is tested on the inventory position (stock + all open POs), as the source does
         below = np.flatnonzero(proj < rop)
         hit_date = pd.Timestamp(days[below[0]]) if len(below) else None
         at_or_below = position <= rop
@@ -41,7 +38,7 @@ def area5(m, f):
             overdue = int(math.ceil(ltm + lts))
             pr_date = ASOF
         elif hit_date is not None:
-            pr_date_ts = hit_date - pd.Timedelta(days=int(math.ceil(ltm + lts)))
+            pr_date_ts = hit_date   # the reorder point already covers lead-time demand: order when the position reaches it
             if pr_date_ts <= ASOF_TS:
                 action = "Raise now"; overdue = (ASOF_TS - pr_date_ts).days; pr_date = ASOF
             else:
