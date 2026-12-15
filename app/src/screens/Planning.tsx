@@ -6,6 +6,7 @@ import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../c
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { num, pct, qty } from '../data/format'
+import { label } from '../data/labels'
 
 export function Planning() {
   const { filters } = useApp()
@@ -28,7 +29,7 @@ export function Planning() {
     { key: 'material_description', label: 'Description' },
     { key: 'material_type', label: 'Type' },
     { key: 'uom', label: 'UoM' },
-    { key: 'rule_class', label: 'Class' },
+    { key: 'rule_class', label: 'Class', format: label },
     { key: 'months_used_last_12', label: 'Months used of 12', align: 'right' },
     { key: 'mrp_recommendation', label: 'Recommendation', tone: (v) => (String(v) === 'MRP Eligible' ? 'good' : 'warn') },
     { key: 'demand_trend', label: 'Trend' },
@@ -65,7 +66,7 @@ export function Planning() {
   ]
 
   const dupCols: Col[] = [
-    { key: 'material_group', label: 'Group' },
+    { key: 'material_group', label: 'Group', format: label },
     { key: 'material_id_a', label: 'Material A' },
     { key: 'description_a', label: 'Description A' },
     { key: 'material_id_b', label: 'Material B' },
@@ -73,7 +74,7 @@ export function Planning() {
     { key: 'similarity_score', label: 'Similarity', align: 'right', format: (v) => pct(Number(v ?? 0) * 100, 1), tone: (v) => (Number(v ?? 0) > 0.9 ? 'warn' : undefined) },
     { key: 'a_has_stock', label: 'A has stock', format: (v) => (v ? 'Yes' : 'No') },
     { key: 'b_has_stock', label: 'B has stock', format: (v) => (v ? 'Yes' : 'No') },
-    { key: 'status', label: 'Status', tone: () => 'warn' },
+    { key: 'status', label: 'Status', format: label, tone: () => 'warn' },
   ]
 
   const byMonth = useMemo(() => {
@@ -91,12 +92,12 @@ export function Planning() {
 
   return (
     <div className="space-y-6">
-      <SectionTitle title="MRP eligibility, reorder point review and duplicates" sub="Planning hygiene: which materials belong on MRP, where the reorder point and safety stock have drifted, and likely duplicate codes." />
+      <SectionTitle title="Planning parameters" sub="Which spares suit automatic planning, where reorder levels have drifted, and which codes look duplicated." />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="MRP eligible" value={String(eligible)} sub={`${mrpRows.length - eligible} manual · used in 9 or more of 12 months and active`} tone="good" />
-        <Tile label="ROP or SS deviation over 10%" value={String(flagged)} sub={`${ropRows.length} materials reviewed`} tone="bad" />
-        <Tile label="ROP changes on record" value={String(histRows.length)} sub="Published change history" />
+        <Tile label="Reorder levels to review" value={String(flagged)} sub={`Of ${ropRows.length}: suggested level differs by over 10%`} tone="warn" />
+        <Tile label="Reorder level changes on record" value={String(histRows.length)} sub="Published change history" />
         <Tile label="Possible duplicate pairs" value={String(dupRows.length)} sub="Text similarity within a material group" tone="warn" />
       </div>
 

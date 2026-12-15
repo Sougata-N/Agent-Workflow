@@ -2,10 +2,11 @@ import { useMemo } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, groupSum, inTotals, sum } from '../data/selectors'
-import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Badge } from '../components/ui'
+import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, qty } from '../data/format'
+import { label } from '../data/labels'
 
 const money = (v: unknown) => inrShort(Number(v ?? 0))
 
@@ -30,7 +31,7 @@ export function Visibility() {
     { key: 'material_id', label: 'Material' },
     { key: 'material_description', label: 'Description' },
     { key: 'material_type', label: 'Type' },
-    { key: 'material_group', label: 'Group' },
+    { key: 'material_group', label: 'Group', format: label },
     { key: 'warehouse', label: 'Warehouse' },
     { key: 'uom', label: 'UoM' },
     { key: 'available_qty', label: 'Available', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
@@ -60,9 +61,10 @@ export function Visibility() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Visibility"
-        sub="Stock by warehouse with in-transit, on-order, reserved and blocked quantities, plus the open-order pipeline. Quantities stay in their own unit of measure."
+        title="Stock by warehouse"
+        sub="What is held where, and what is on order."
       />
+      <Details>Stock by warehouse with in-transit, on-order, reserved and blocked quantities, plus the open-order pipeline. Quantities stay in their own unit of measure.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Materials visible" value={String(rows.length)} sub={`${totalsRows.length} in totals, ${noStock.length} carry no stock`} />
@@ -83,7 +85,7 @@ export function Visibility() {
       </div>
 
       <Card>
-        <SectionTitle title="Stock value by warehouse" right={<Badge tone="info">Follows filters</Badge>} />
+        <SectionTitle title="Stock value by warehouse" />
         <Chart
           ariaLabel="Stock value by warehouse"
           height={300}

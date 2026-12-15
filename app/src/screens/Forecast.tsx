@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../app/state'
 import { useDoc, useTable } from '../data/useTable'
 import { applyFilters, shutdownWindows } from '../data/selectors'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart, shutdownMarkArea } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { num, pct, qty } from '../data/format'
 import type { Row } from '../data/types'
+import { label } from '../data/labels'
 
 interface BacktestDoc {
   BACKTEST: string
@@ -60,6 +61,7 @@ export function Forecast() {
 
   const ex = (manifest?.forecast ?? {}) as Record<string, unknown>
   const overall = bt.data?.overall ?? {}
+  const finalErr = Number((bt.data as unknown as { final_overall?: { wape?: number } } | null)?.final_overall?.wape ?? overall.model?.wape ?? 0)
   const byType = bt.data?.by_type ?? {}
   const wapeH = bt.data?.wape_horizon ?? {}
   const adjSum = adj.data?.backtest_summary.overall_and_by_type ?? {}
@@ -72,7 +74,7 @@ export function Forecast() {
   const adjCols: Col[] = [
     { key: 'phase', label: 'Phase' },
     { key: 'month', label: 'Month' },
-    { key: 'demand_type', label: 'Demand type' },
+    { key: 'demand_type', label: 'Demand type', format: label },
     { key: 'original_qty', label: 'Original', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
     { key: 'actual_qty', label: 'Actual', align: 'right', format: (v, r) => (v === null || v === undefined ? '--' : qty(Number(v), String(r.uom ?? ''))) },
     { key: 'deviation_pct', label: 'Deviation', align: 'right', format: (v) => (v === null || v === undefined ? '--' : pct(Number(v) * 100)) },
@@ -87,12 +89,12 @@ export function Forecast() {
   )
 
   const btCols: Col[] = [
-    { key: 'demand_type', label: 'Demand type' },
-    { key: 'model', label: 'Method' },
-    { key: 'wape', label: 'WAPE', align: 'right', format: (v) => pct(Number(v ?? 0) * 100, 2) },
-    { key: 'mae', label: 'MAE (qty/day)', align: 'right', format: (v) => num(Number(v ?? 0), 2) },
+    { key: 'demand_type', label: 'Demand type', format: label },
+    { key: 'model', label: 'Method', format: label },
+    { key: 'wape', label: 'Forecast error', align: 'right', format: (v) => pct(Number(v ?? 0) * 100, 2) },
+    { key: 'mae', label: 'Average miss (qty/day)', align: 'right', format: (v) => num(Number(v ?? 0), 2) },
     { key: 'bias', label: 'Bias', align: 'right', format: (v) => pct(Number(v ?? 0) * 100, 2) },
-    { key: 'monthly_wape', label: 'Monthly WAPE', align: 'right', format: (v) => (v === null ? '--' : pct(Number(v) * 100, 2)) },
+    { key: 'monthly_wape', label: 'Monthly error', align: 'right', format: (v) => (v === null ? '--' : pct(Number(v) * 100, 2)) },
   ]
 
   if (fc.error) return <ErrorNote message={fc.error} />
@@ -101,22 +103,22 @@ export function Forecast() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Demand forecast 2026"
-        sub="Daily net consumption per material and plant, horizon 365 days (01 Jan 2026 to 31 Dec 2026). Shaded bands are planned 2026 shutdown days. Forecast bounds are never added together."
-        right={<Badge tone="info">Prediction</Badge>}
-      />
+        title="Demand forecast"
+        sub="How much of each spare will the plant use, day by day, over the next 12 months?"
+              />
+      <Details>Daily net consumption per material and plant, horizon 365 days (01 Jan 2026 to 31 Dec 2026). Shaded bands are planned 2026 shutdown days. Forecast bounds are never added together.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Best model" value={String(ex.bestModel ?? '--')} sub={`Preset ${String(ex.preset ?? '--')}, engine ${String(ex.engine ?? '--')}`} />
-        <Tile label="Validation RMSE" value={num(Number(ex.validationRmse ?? 0), 2)} sub="Primary metric, training validation" />
-        <Tile label="Prediction length" value={String(ex.predictionLength ?? '--')} unit="days" sub="Covariates used: yes" />
-        <Tile label="Overall model WAPE" value={pct((overall.model?.wape ?? 0) * 100, 2)} sub={`vs naive ${pct((overall.naive?.wape ?? 0) * 100, 2)}`} tone="good" />
+        <Tile label="Forecast error" value={pct(finalErr * 100, 1)} sub={`${pct((overall.naive?.wape ?? 0) * 100, 1)} with a simple estimate`} tone="good" />
+        <Tile label="Accuracy" value={pct(100 - finalErr * 100, 1)} sub="Daily level, tested on a full unseen year" />
+        <Tile label="Horizon" value={String(ex.predictionLength ?? '--')} unit="days" sub="Shutdowns, maintenance and seasonality included" />
+        <Tile label="Model" value={String(ex.bestModel ?? '--')} sub="Best of the models trained" />
       </div>
 
       <Card>
         <SectionTitle
-          title="Forecast with P10-P90 band"
-          sub={`Material ${chosen || '--'}${demandType ? ` · demand type ${demandType} · method ${method}` : ''}`}
+          title="Forecast with likely range"
+          sub={`Material ${chosen || '--'}${demandType ? ` · ${label(demandType)} demand · ${label(method)}` : ''}`}
           right={
             <select className="ctl min-w-[12rem]" aria-label="Choose material" value={chosen} onChange={(e) => setSel(e.target.value)}>
               {(matIds ?? []).map((m) => (
@@ -131,17 +133,17 @@ export function Forecast() {
           <Note>No forecast series for this material - obsolete, non-moving and no-movement items forecast zero plus planned requirements, and are still listed.</Note>
         ) : (
           <Chart
-            ariaLabel="Daily forecast with P10 to P90 band"
+            ariaLabel="Daily forecast with likely range"
             height={320}
             option={{
               tooltip: { trigger: 'axis' },
-              legend: { data: ['P10', 'P90 band', 'Forecast (adjusted)', 'Model mean'], top: 0 },
+              legend: { data: ['Likely range', 'Forecast', 'Model before adjustment'], top: 0 },
               xAxis: { type: 'category', data: series.map((r) => String(r.ds)) },
               yAxis: { type: 'value', name: uom },
               series: [
-                { name: 'P10', type: 'line', stack: 'band', showSymbol: false, lineStyle: { opacity: 0 }, areaStyle: { color: 'transparent' }, data: series.map((r) => Number(r.adj_p10 ?? 0)) },
+                { name: 'Low estimate', type: 'line', stack: 'band', showSymbol: false, lineStyle: { opacity: 0 }, areaStyle: { color: 'transparent' }, data: series.map((r) => Number(r.adj_p10 ?? 0)) },
                 {
-                  name: 'P90 band',
+                  name: 'Likely range',
                   type: 'line',
                   stack: 'band',
                   showSymbol: false,
@@ -150,19 +152,19 @@ export function Forecast() {
                   data: series.map((r) => Math.max(0, Number(r.adj_p90 ?? 0) - Number(r.adj_p10 ?? 0))),
                 },
                 {
-                  name: 'Forecast (adjusted)',
+                  name: 'Forecast',
                   type: 'line',
                   showSymbol: false,
                   data: series.map((r) => Number(r.adjusted ?? 0)),
                   markArea: shutdownMarkArea(bands),
                 },
-                { name: 'Model mean', type: 'line', showSymbol: false, lineStyle: { type: 'dashed' }, data: series.map((r) => Number(r.model_mean ?? 0)) },
+                { name: 'Model before adjustment', type: 'line', showSymbol: false, lineStyle: { type: 'dashed' }, data: series.map((r) => Number(r.model_mean ?? 0)) },
               ],
             }}
           />
         )}
         <Note>
-          Band is the P10-P90 interval of the adjusted forecast, in {uom || 'the material unit'}. Horizon: 2026-01-01 to 2026-12-31.
+          The band is the likely range (10th to 90th percentile), in {uom || 'the material unit'}. Horizon: 2026-01-01 to 2026-12-31.
           Shaded areas are planned 2026 shutdown days.
         </Note>
       </Card>
@@ -170,19 +172,18 @@ export function Forecast() {
       <Card className="p-0">
         <div className="p-4 pb-0">
           <SectionTitle
-            title="Backtest by demand type and method"
-            sub="Held-out backtest against naive, seasonal naive, average rate, Croston SBA and base plus planned maintenance. The published forecast uses the winning method per demand type."
-            right={<Badge tone="info">Backtest</Badge>}
+            title="Forecast error by demand type and method"
+            sub="The AI model against simpler methods on a held-out year. The best method per demand type is used."
           />
         </div>
         <DataTable cols={btCols} rows={btRows} csvName="forecast_backtest_by_type" pageSize={20} />
       </Card>
 
       <Card>
-        <SectionTitle title="WAPE by horizon" right={<Badge tone="info">Backtest</Badge>} />
+        <SectionTitle title="Forecast error by horizon" />
         <div className="grid gap-4 sm:grid-cols-3">
           {Object.entries(wapeH).map(([k, v]) => (
-            <Tile key={k} label={`WAPE ${k}`} value={pct(Number(v) * 100, 2)} sub="Lower is better" />
+            <Tile key={k} label={`First ${k} days`} value={pct(Number(v) * 100, 1)} />
           ))}
         </div>
       </Card>
@@ -190,15 +191,14 @@ export function Forecast() {
       <Card className="p-0">
         <div className="p-4 pb-0">
           <SectionTitle
-            title="Oct-Dec 2025 deviation correction"
+            title="Automatic correction from actuals"
             sub={adj.data?.rule ?? 'A month is corrected when the prior month deviated by more than 20%.'}
-            right={<Badge tone="info">Backtest, prior data only</Badge>}
-          />
+                      />
           <div className="grid gap-4 sm:grid-cols-3 mb-4">
             {Object.entries(adjSum).slice(0, 3).map(([k, v]) => (
               <Tile
                 key={k}
-                label={`WAPE ${k}`}
+                label={`Error, ${label(k)}`}
                 value={`${pct(v.wape_original * 100, 2)} → ${pct(v.wape_adjusted * 100, 2)}`}
                 sub={`${v.corrections_applied} corrections over ${v.series_months} series-months`}
                 tone={v.wape_adjusted < v.wape_original ? 'good' : 'warn'}

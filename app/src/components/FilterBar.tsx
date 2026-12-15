@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { label } from '../data/labels'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { options, type Filters } from '../data/selectors'
@@ -17,8 +19,26 @@ export function FilterBar() {
   const cats = useTable('categories.json')
   const prs = useTable('prs.json')
 
+  const [open, setOpen] = useState(false)
   const rows = mats.rows ?? []
   const active = (Object.keys(filters) as (keyof Filters)[]).filter((k) => filters[k] !== 'ALL')
+
+  if (!open) {
+    return (
+      <div className="border-b border-line bg-surface2 no-print">
+        <div className="mx-auto max-w-[1280px] px-4 py-2 flex items-center gap-2">
+          <button className="btn" onClick={() => setOpen(true)} aria-expanded={false}>
+            Filters{active.length > 0 ? ` (${active.length})` : ''}
+          </button>
+          {active.length > 0 && (
+            <button className="btn" onClick={resetFilters}>
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="border-b border-line bg-surface2 no-print">
@@ -44,7 +64,7 @@ export function FilterBar() {
               <option value="ALL">All</option>
               {options(rows, d.col).map((o) => (
                 <option key={o} value={o}>
-                  {o}
+                  {label(o)}
                 </option>
               ))}
             </select>
@@ -92,6 +112,9 @@ export function FilterBar() {
 
         <button className="btn" onClick={resetFilters} disabled={active.length === 0}>
           Clear {active.length > 0 ? `(${active.length})` : ''}
+        </button>
+        <button className="btn" onClick={() => setOpen(false)} aria-expanded={true}>
+          Hide filters
         </button>
       </div>
     </div>

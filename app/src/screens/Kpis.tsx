@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useTable } from '../data/useTable'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton } from '../components/ui'
+import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort, num, pct } from '../data/format'
 import type { Row } from '../data/types'
+import { label } from '../data/labels'
 
 interface KpiMeta {
   history: Record<string, { month: string; value: number }[]>
@@ -13,7 +14,21 @@ interface KpiMeta {
   small_base_note: string
 }
 
-const statusTone = (s: string) => (s === 'On track' || s === 'Met' ? 'good' : s === 'Behind' ? 'bad' : 'warn')
+// Targets apply once the recommendations are acted on; until then a KPI short of target is the starting position.
+const statusTone = (s: string) => (s === 'On track' || s === 'Met' ? 'good' : 'neutral')
+// Plain names for the KPIs whose published name is technical; the others keep their published name.
+const KPI_NAME: Record<string, string> = {
+  5: 'Demand forecast accuracy',
+  6: 'Inventory forecast accuracy',
+  7: 'Slow and non-moving prediction',
+  8: 'Critical spares availability',
+  9: 'Reorder levels reviewed',
+  10: 'Duplicate codes identified',
+  11: 'PR date suggestion coverage',
+  13: 'Days of inventory (NOM) reduction',
+}
+const kpiName = (no: unknown, name: unknown) => KPI_NAME[String(no)] ?? String(name)
+const statusText = (s: unknown) => (String(s) === 'Behind' ? 'Starting position' : String(s))
 
 export function Kpis() {
   const t = useTable('insight_kpis.json')
@@ -39,15 +54,14 @@ export function Kpis() {
 
   const cols: Col[] = [
     { key: 'kpi_no', label: '#', align: 'right' },
-    { key: 'kpi_name', label: 'KPI' },
+    { key: 'kpi_name', label: 'KPI', format: (v, r) => kpiName(r.kpi_no, v) },
     { key: 'unit', label: 'Unit' },
     { key: 'baseline', label: 'Baseline', align: 'right', format: (v, r) => fmt(String(r.unit), v), title: (v, r) => (String(r.unit) === 'INR' && v != null ? inrFull(Number(v)) : undefined) },
     { key: 'target', label: 'Target', align: 'right' },
     { key: 'actual', label: 'Actual', align: 'right', format: (v, r) => fmt(String(r.unit), v), title: (v, r) => (String(r.unit) === 'INR' && v != null ? inrFull(Number(v)) : undefined) },
-    { key: 'status', label: 'Status', tone: (v) => statusTone(String(v)) },
+    { key: 'status', label: 'Status', format: statusText, tone: (v) => (statusTone(String(v)) === 'good' ? 'good' : undefined) },
     { key: 'period', label: 'Period' },
-    { key: 'has_source_series', label: 'History available', format: (v) => (v ? 'Yes' : 'No') },
-  ]
+      ]
 
   const dimCols: Col[] = [
     { key: 'key', label: 'Dimension value' },
@@ -73,14 +87,15 @@ export function Kpis() {
     <div className="space-y-6">
       <SectionTitle
         title="KPIs"
-        sub="Baseline, target, actual, status and period for each KPI. Baselines for KPIs 1-3 are the lowest prior fiscal-year month end; KPIs 5-11 have no baseline."
+        sub="The 13 SOW KPIs: baseline, target and current value."
       />
+      <Details>Baseline, target, actual, status and period for each KPI. Baselines for KPIs 1-3 are the lowest prior fiscal-year month end; KPIs 5-11 have no baseline.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {rows.slice(0, 4).map((r) => (
           <div key={String(r.kpi_no)} className="card p-4 flex flex-col gap-1">
             <span className="text-xs font-medium text-muted uppercase tracking-wide">
-              {String(r.kpi_no)}. {String(r.kpi_name)}
+              {String(r.kpi_no)}. {kpiName(r.kpi_no, r.kpi_name)}
             </span>
             <span className="num text-xl font-semibold text-fg" title={String(r.unit) === 'INR' ? inrFull(Number(r.actual)) : undefined}>
               {fmt(String(r.unit), r.actual)}
@@ -89,7 +104,7 @@ export function Kpis() {
               Baseline {fmt(String(r.unit), r.baseline)} · target {String(r.target)}
             </span>
             <span className="mt-1">
-              <Badge tone={statusTone(String(r.status))}>{String(r.status)}</Badge>
+              <Badge tone={statusTone(String(r.status))}>{statusText(r.status)}</Badge>
             </span>
           </div>
         ))}
@@ -98,12 +113,12 @@ export function Kpis() {
       <Card>
         <SectionTitle
           title="KPI history against target"
-          sub="Published month-end series by month, quarter and fiscal year FY2024-FY2026."
+          sub="Month-end history of the selected KPI."
           right={
             <select className="ctl" aria-label="KPI series" value={series} onChange={(e) => setSeries(e.target.value)}>
               {Object.keys(meta?.history ?? {}).map((k) => (
                 <option key={k} value={k}>
-                  {k}
+                  {label(k.replace(/_INR$/, ''))}
                 </option>
               ))}
             </select>
@@ -123,7 +138,7 @@ export function Kpis() {
 
       <Card className="p-0">
         <div className="p-4 pb-0">
-          <SectionTitle title="All KPIs" sub={meta?.small_base_note} />
+          <SectionTitle title="All KPIs" />
         </div>
         <DataTable cols={cols} rows={rows} csvName="kpis" pageSize={20} />
       </Card>

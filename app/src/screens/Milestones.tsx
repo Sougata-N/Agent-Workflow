@@ -5,6 +5,7 @@ import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort } from '../data/format'
 import type { Row } from '../data/types'
+import { label } from '../data/labels'
 
 interface OppDoc {
   summary: { opportunity_value_inr: number; working_capital_released_inr: Record<string, number>; note: string }
@@ -68,7 +69,7 @@ export function Milestones() {
     { key: 'window', label: 'Window' },
     { key: 'predicted_inr', label: 'Predicted release', align: 'right', format: (v) => (v === null ? 'Not published' : inrShort(Number(v))), title: (v) => (v === null ? undefined : inrFull(Number(v))) },
     { key: 'actual_inr', label: 'Actual', align: 'right', format: (v) => (v === null ? 'Pending' : inrShort(Number(v))) },
-    { key: 'status', label: 'Status', tone: (v) => (String(v) === 'Planned' ? 'warn' : undefined) },
+    { key: 'status', label: 'Status', format: label, tone: (v) => (String(v) === 'Planned' ? 'warn' : undefined) },
     { key: 'actual_basis', label: 'Basis' },
   ]
 

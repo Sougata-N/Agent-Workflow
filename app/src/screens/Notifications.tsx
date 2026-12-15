@@ -5,6 +5,7 @@ import { applyFilters, groupCount } from '../data/selectors'
 import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
 import { DataTable, type Col } from '../components/DataTable'
 import { dateStr } from '../data/format'
+import { label } from '../data/labels'
 
 const RECIPIENTS: Record<string, string[]> = {
   Buyer: ['buyer.spares@hzl.example', 'Stores purchasing group'],
@@ -35,7 +36,7 @@ export function Notifications() {
 
   const cols: Col[] = [
     { key: 'severity', label: 'Severity', tone: (v) => (String(v) === 'High' ? 'bad' : String(v) === 'Medium' ? 'warn' : undefined) },
-    { key: 'alert_type', label: 'Notification' },
+    { key: 'alert_type', label: 'Notification', format: label },
     { key: 'material_id', label: 'Material' },
     { key: 'material_description', label: 'Description' },
     { key: 'owner', label: 'Owner role' },
@@ -44,7 +45,7 @@ export function Notifications() {
     { key: 'detail', label: 'Detail' },
   ]
 
-  const subject = n ? `[${String(n.severity)}] ${String(n.alert_type)} - ${String(n.material_id)}` : ''
+  const subject = n ? `[${String(n.severity)}] ${label(n.alert_type)} - ${String(n.material_id)}` : ''
   const body = n
     ? `${String(n.material_description)} (${String(n.material_id)}, ${String(n.material_type)})\n\n${String(n.detail)}\n\nAction: ${String(n.action)}\nOwner: ${owner}\nBasis: ${String(n.basis)}\nData as of: ${dateStr(manifest?.asOfDate)}\n\nHZL AI inventory control - plant HZL_DEMO_01`
     : ''
@@ -58,7 +59,7 @@ export function Notifications() {
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Notifications" value={String(rows.length)} sub="After the global filters" />
+        <Tile label="Notifications" value={String(rows.length)} />
         <Tile label="High severity" value={String(rows.filter((r) => String(r.severity) === 'High').length)} tone="bad" />
         <Tile label="Owner roles" value={String(byOwner.length)} sub={byOwner.map((b) => b.key).slice(0, 3).join(', ')} />
         <Tile label="Delivery" value="Preview" sub="Push and email" />

@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, sum, variancePlanMinusPo } from '../data/selectors'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
 import { inrFull, inrShort } from '../data/format'
+import { label } from '../data/labels'
 
 const money = (v: unknown) => inrShort(Number(v ?? 0))
 const full = (v: unknown) => inrFull(Number(v ?? 0))
@@ -42,7 +43,7 @@ export function Budget() {
   const cols: Col[] = [
     { key: 'period', label: 'Period' },
     { key: 'business_category', label: 'Category' },
-    { key: 'material_group', label: 'Group' },
+    { key: 'material_group', label: 'Group', format: label },
     { key: 'material_type', label: 'Type' },
     { key: 'consumption_budget_inr', label: 'Consumption budget', align: 'right', format: money, title: full },
     { key: 'actual_consumption_inr', label: 'Actual consumption', align: 'right', format: money, title: full },
@@ -65,8 +66,8 @@ export function Budget() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Budget versus actual"
-        sub="Consumption and PR against budgets; PO and GR against plan. Calendar years 2024 and 2025, by month, quarter and calendar year to date, down category → group → type."
+        title="Budget vs actual"
+        sub="Is spend running to budget?"
         right={
           <select className="ctl" aria-label="Period grain" value={grain} onChange={(e) => setGrain(e.target.value)}>
             {grains.map((g) => (
@@ -77,6 +78,7 @@ export function Budget() {
           </select>
         }
       />
+      <Details>Consumption and PR against budgets; PO and GR against plan. Calendar years 2024 and 2025, by month, quarter and calendar year to date, down category → group → type.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Consumption budget" value={inrShort(sum(rows, 'consumption_budget_inr'))} title={inrFull(sum(rows, 'consumption_budget_inr'))} />
@@ -92,7 +94,7 @@ export function Budget() {
       </div>
 
       <Card>
-        <SectionTitle title="Budget and actual by period" right={<Badge tone="neutral">Warehouse and material are not applicable to budgets</Badge>} />
+        <SectionTitle title="Budget and actual by period" />
         <Chart
           ariaLabel="Budget and actual by period"
           height={320}
@@ -127,7 +129,6 @@ export function Budget() {
                 <span className="num text-muted" title={inrFull(v.consumption_variance_inr)}>
                   {inrShort(v.consumption_variance_inr)}
                 </span>
-                <span className="text-xs text-faint">{v.explanation}</span>
               </li>
             ))}
           </ul>

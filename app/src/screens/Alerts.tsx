@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, groupCount } from '../data/selectors'
-import { Badge, Card, ErrorNote, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Card, ErrorNote, SectionTitle, Skeleton, Tile } from '../components/ui'
 import { Chart } from '../components/Chart'
 import { DataTable, type Col } from '../components/DataTable'
+import { label } from '../data/labels'
 
 export function Alerts() {
   const { filters } = useApp()
@@ -35,7 +36,7 @@ export function Alerts() {
 
   const cols: Col[] = [
     { key: 'severity', label: 'Severity', tone: (v) => (String(v) === 'High' ? 'bad' : String(v) === 'Medium' ? 'warn' : undefined) },
-    { key: 'alert_type', label: 'Alert' },
+    { key: 'alert_type', label: 'Alert', format: label },
     { key: 'basis', label: 'Basis' },
     { key: 'material_id', label: 'Material' },
     { key: 'material_description', label: 'Description' },
@@ -49,12 +50,11 @@ export function Alerts() {
     <div className="space-y-6">
       <SectionTitle
         title="Alerts"
-        sub="Every alert carries a severity, an owner, the action to take, and whether it comes from a rule or a prediction."
-        right={<Badge tone="info">Rule and Prediction separated</Badge>}
+        sub="What needs attention, who owns it, and what to do."
       />
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Alerts" value={String(all.length)} sub="After the global filters" />
+        <Tile label="Alerts" value={String(all.length)} />
         <Tile label="High severity" value={String(high)} tone="bad" />
         <Tile label="From predictions" value={String(predictions)} sub={`${all.length - predictions} rule-based`} tone="warn" />
         <Tile label="Alert types" value={String(byType.length)} />
@@ -68,8 +68,8 @@ export function Alerts() {
           option={{
             tooltip: { trigger: 'axis' },
             grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
-            xAxis: { type: 'value', name: 'alerts' },
-            yAxis: { type: 'category', data: byType.map((b) => b.key).reverse() },
+            xAxis: { type: 'value' },
+            yAxis: { type: 'category', data: byType.map((b) => label(b.key)).reverse() },
             series: [{ type: 'bar', barMaxWidth: 20, data: byType.map((b) => b.value).reverse() }],
           }}
         />
@@ -94,7 +94,7 @@ export function Alerts() {
               <option value="ALL">All types</option>
               {types.map((x) => (
                 <option key={x} value={x}>
-                  {x}
+                  {label(x)}
                 </option>
               ))}
             </select>

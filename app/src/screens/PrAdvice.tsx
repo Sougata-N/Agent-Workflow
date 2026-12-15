@@ -2,17 +2,19 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../app/state'
 import { useTable } from '../data/useTable'
 import { applyFilters, sum } from '../data/selectors'
-import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile } from '../components/ui'
+import { Badge, Card, ErrorNote, Note, SectionTitle, Skeleton, Tile, Details } from '../components/ui'
 import { DataTable, type Col } from '../components/DataTable'
 import { downloadCsv, inrFull, inrShort, num, qty } from '../data/format'
 import { loadWorkflow, NEXT_STATES, saveWorkflow, stateOf, transition, type PrRecord, type PrState } from '../data/workflow'
 import type { Row } from '../data/types'
+import { label } from '../data/labels'
 
 const STATES: PrState[] = ['Suggested', 'Under review', 'Approved', 'Rejected']
 
 export function PrAdvice() {
   const { filters } = useApp()
   const t = useTable('insight_pr_advice.json')
+  const sav = useTable('insight_savings.json')
   const pipeline = useTable('pipeline_open_pos.json')
   const [wf, setWf] = useState<Record<string, PrRecord>>(() => loadWorkflow())
   const [comment, setComment] = useState('')
@@ -48,6 +50,8 @@ export function PrAdvice() {
   if (t.error) return <ErrorNote message={t.error} />
   if (t.loading || !t.rows) return <Skeleton rows={5} />
 
+  const toMax = Number((sav.meta?.summary as { baseline_order_to_max_value_inr?: number } | undefined)?.baseline_order_to_max_value_inr ?? 0)
+
   const act = (id: string, to: PrState) => {
     const next = transition(wf, id, to, comment || '(no comment)')
     setWf(next)
@@ -61,7 +65,7 @@ export function PrAdvice() {
     { key: 'material_id', label: 'Material' },
     { key: 'material_description', label: 'Description' },
     { key: 'material_type', label: 'Type' },
-    { key: 'criticality', label: 'Criticality' },
+    { key: 'criticality', label: 'Criticality', format: label },
     { key: 'uom', label: 'UoM' },
     { key: 'available_qty', label: 'Available', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
     { key: 'reorder_point_qty', label: 'ROP', align: 'right', format: (v, r) => qty(Number(v ?? 0), String(r.uom ?? '')) },
@@ -87,16 +91,23 @@ export function PrAdvice() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="PR advice and requisition workflow"
-        sub="Active, non-overstock materials. The PR date is when stock plus open orders is projected to reach the reorder point. Quantity tops up to max, respecting MOQ and order multiple."
+        title="Purchase advice"
+        sub="What to order, how much, and by when."
         right={<Badge tone="neutral">Approval flow is a preview</Badge>}
       />
+      <Details>Active, non-overstock spares. The PR date is when stock plus open orders is projected to reach the reorder point. Quantity tops up to max, respecting minimum order quantity and order multiple.</Details>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Raise now" value={String(rows.filter((r) => r.action === 'Raise now').length)} sub="At or below the reorder point" tone="bad" />
-        <Tile label="Scheduled" value={String(rows.filter((r) => r.action === 'Schedule').length)} sub="Future PR date" tone="warn" />
-        <Tile label="Recommended value" value={inrShort(sum(rows, 'recommended_value_inr'))} title={inrFull(sum(rows, 'recommended_value_inr'))} />
-        <Tile label="Approved in workflow" value={String(approved.length)} sub="Kept in this browser only" tone="good" />
+        <Tile label="Order now" value={String(rows.filter((r) => r.action === 'Raise now').length)} sub="At or below the reorder point" tone="bad" />
+        <Tile label="Scheduled" value={String(rows.filter((r) => r.action === 'Schedule').length)} sub="PR date ahead" tone="warn" />
+        <Tile
+          label="Recommended value"
+          value={inrShort(sum(rows, 'recommended_value_inr'))}
+          title={inrFull(sum(rows, 'recommended_value_inr'))}
+          sub={toMax ? `${inrShort(toMax)} if every item were ordered to maximum` : undefined}
+          tone="accent"
+        />
+        <Tile label="Approved in workflow" value={String(approved.length)} sub="In the approval preview" tone="good" />
       </div>
 
       <Card>
